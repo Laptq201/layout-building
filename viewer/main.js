@@ -65,10 +65,11 @@ let markCase = null;
 function animate() {
   if (markCase) { if (!$('cases').hidden) markCase(store.time); timeline.follow([...store.actors.values()].filter((a) => a.visible && a.role !== 'staff').map((a) => a.id)); }
   for (const a of store.actors.values()) {
-    if (a.source !== 'track' || !a.visible) continue; const t = store.time, d = (service && serving(a.id, service.events, t, personName)) || doing(a.id, { v: a.speed }, eps, t); a.now = d; a.faceTo = null; a.pose = 'idle'; if (a.speed > 0.35) { a.pose = 'walk'; }
+    if (a.source !== 'track' || !a.visible) continue; const t = store.time, d = (service && serving(a.id, service.events, t, personName)) || doing(a.id, { v: a.speed }, eps, t); a.now = d; a.faceTo = null; a.carry = scene.staged?.props?.find((q) => q.who === a.id && t >= q.a && t < q.b)?.item || null; a.pose = 'idle'; if (a.speed > 0.35) { a.pose = 'walk'; }
     const l = lines.find((q) => q.who === a.id && t >= q.a && t < q.b), heard = lines.find((q) => q.to === a.id && t >= q.a && t < q.b), mate = l ? l.to : heard ? heard.who : null, m = mate && store.actors.get(mate), look = (x, y) => { a.faceTo = Math.atan2(y - a.y, x - a.x); };
     a.say = l && $('talk').checked ? { text: l.text, until: l.b, demo: true } : null; if (a.speed > 0.35) continue;
     const near = scene.shelves.map((s) => toPolygon(a.x, a.y, s.polygon)).sort((p, q) => p.d - q.d)[0];
+    if (scene.staged && d?.state === 'table') { const f = scene.fixtures.filter((q) => q.seats || q.kind === 'kids').sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0]; if (f) { look(f.x, f.y); continue; } }
     if (m?.visible) { look(m.x, m.y); a.pose = l ? 'globe' : 'idle'; }
     else if (d.state === 'counter' && till) { look(...toPolygon(a.x, a.y, till.polygon).at); a.pose = 'console'; }
     else if (d.state === 'table') { const f = tableAt(scene, a.x, a.y); if (f) look(f.x, f.y); }
@@ -186,7 +187,7 @@ function drawPeople() {
     r.root.style.setProperty('--c', colorOf(a)); r.name.textContent = nameOf(a);
     if (!r.btn.firstChild) { r.btn.append(icon('x')); r.btn.setAttribute('aria-label', `Bỏ ${nameOf(a)}`); }
     const shelf = a.shelf && a.dwellS >= 1 ? `, ${a.section && a.section.cat !== 'other' ? CATS[a.section.cat].name.toLowerCase() : `kệ ${a.shelf}`} ${Math.floor(a.dwellS)} giây` : '';
-    r.sub.textContent = a.visible ? `${STATE[a.state] || a.state}${shelf}${a.carry === 'box' ? ', ôm thùng hàng' : a.carry === 'product' ? ', cầm sản phẩm' : ''}` : 'Ngoài tầm ghi';
+    r.sub.textContent = a.visible ? `${STATE[a.state] || a.state}${shelf}${a.carry === 'box' ? ', ôm thùng hàng' : a.carry === 'product' ? ', cầm sản phẩm' : a.carry === 'basket' ? ', cầm giỏ' : ''}` : 'Ngoài tầm ghi';
   }
 }
 
@@ -291,7 +292,7 @@ function makeShelfTags() {                         // one name per section, on t
   });
 }
 const showCover = () => { const on = $('cover').checked; world.setCoverage(on); for (const n of document.querySelectorAll('.legend .cov')) n.hidden = !on; }; $('cover').onchange = showCover; showCover();
-const fixTags = (scene.fixtures || []).map((f) => { const n = el('div', `tag fix${f.kind === 'counter' ? ' main' : ''}`, f.seats || `${KINDS[f.kind]}${f.assumed ? ', giả định' : ''}`); n.title = scene.staged ? 'Mô phỏng' : f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
+const fixTags = (scene.fixtures || []).filter((f) => f.kind !== 'divider').map((f) => { const n = el('div', `tag fix${f.kind === 'counter' || (scene.staged && (f.seats || f.kind === 'bar' || f.kind === 'kids')) ? ' main' : ''}`, f.seats || `${KINDS[f.kind]}${f.assumed ? ', giả định' : ''}`); n.title = scene.staged ? 'Mô phỏng' : f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
 const place = (n, [x, y], dy) => { n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`; };
 function drawLabels() {
   host.classList.toggle('far', world.far); host.classList.toggle('close', world.zoom > 1.35); host.classList.toggle('tight', !viewTop && $('stage').clientWidth < 600);   // names would pile up: only speech stays

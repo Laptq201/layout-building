@@ -293,3 +293,19 @@ def test_speed_10_people_600s() -> None:
     t0 = time.perf_counter()
     detect(scene)
     assert time.perf_counter() - t0 < 3.0
+
+
+def test_tasting_bar_long_rest_and_child_playing_apart() -> None:
+    zones = [{"id": "ts", "kind": "tasting_staff", "polygon": _rect(0, 0, 2, 1)}, {"id": "tc", "kind": "tasting_customer", "polygon": _rect(0, 1.6, 2, 3)},
+             {"id": "se", "kind": "seats", "polygon": _rect(5, 0, 7, 2)}, {"id": "ki", "kind": "kids", "polygon": _rect(20, 0, 23, 3)},
+             {"id": "d", "kind": "door", "polygon": _rect(10, 0, 12, 2)}]
+    shelf = {"id": "S1", "polygon": _rect(5, 2.2, 7, 2.6)}
+    bar = _kinds(detect({"track_dt": DT, "zones": zones, "people": [_person("s", "staff", _still(1, 0.5, 10)), _person("c", "customer", _still(1, 2.0, 10))]}))
+    assert "tasting" in bar and "consult" not in bar
+    seated = _kinds(detect({"track_dt": DT, "zones": zones, "shelves": [shelf], "people": [_person("c", "customer", _still(6, 1.5, 30))]}))
+    assert "rest" in seated and "unserved" not in seated
+    door, n = _still(11, 1, 12), int(40 / DT)
+    child = _person("k", "customer", door + [[21.0, 1.0]] * n)
+    parent = _person("p", "customer", door + [[14.0, 5.0]] * n)
+    assert "group" in _kinds(detect({"track_dt": DT, "zones": zones, "people": [child, parent]}))
+    assert "group" not in _kinds(detect({"track_dt": DT, "zones": zones[:3] + zones[4:], "people": [child, parent]}))

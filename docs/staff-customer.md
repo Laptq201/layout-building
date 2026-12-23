@@ -1,8 +1,16 @@
 # Staff and customers: situations to recognise
 
-A made-up "model store" shows the equipment a Vinamilk store needs and 13 staged service situations. It exists so that the detector, the page and
-the figures are ready before real video arrives. It is not based on a survey of a real store, and no public description of Vinamilk's service
-procedure was found: equipment, layout and every threshold are proposals for Vinamilk to correct.
+A made-up "model store" shows the equipment a Vinamilk store needs and 16 staged service situations. It exists so that the detector, the page and
+the figures are ready before real video arrives. Uniforms and equipment follow public photos on vinamilk.com.vn (looked at on 2026-12-24, not copied
+into this repository); sizes, positions and every threshold are our own proposals for Vinamilk to correct. No public description of the uniform
+rules or of the service procedure was found.
+
+- <https://www.vinamilk.com.vn/life-at-vinamilk/vinamilk-store>
+- <https://www.vinamilk.com.vn/events-news/vinamilk-gioi-thieu-mo-hinh-trai-nghiem-dinh-duong-hien-dai-tai-phnom-penh>
+
+Seen in the photos: sales and till staff in a blue polo with white trim and usually dark trousers, no cap or apron; tasting-bar staff (at an opening event) in a cream
+shirt and a light apron on blue straps; a blue tiled till with two screens and a queue belt; red coolers and freezers in one store; low display
+tables; and, mainly in larger stores, a tasting bar, tables to sit at, a children's corner and gifts.
 
     node viewer/scenario.mjs                      # viewer/scenes/store_model.json and store_model_truth.json
     cd pipeline && PYTHONPATH=src python3 -m camera2d.interactions --scene ../viewer/scenes/store_model.json \
@@ -10,7 +18,7 @@ procedure was found: equipment, layout and every threshold are proposals for Vin
     sh viewer/pages.sh store_model                # viewer/dist/store_model.html
 
 The staged scene has the same format as a real recording, so real tracks go through the same command. A real scene file needs two additions:
-`zones` (door, till_staff, till_customer, queue, stock: drawn once per store) and `role` for each person.
+`zones` (door, till_staff, till_customer, queue, stock, and where they exist tasting_staff, tasting_customer, seats, kids: drawn once per store) and `role` for each person.
 
 ## Situations
 
@@ -25,21 +33,24 @@ The staged scene has the same format as a real recording, so real tracks go thro
 | Restocking | staff still at a shelf for 8 s, no advice going on | restocking or checking dates |
 | Payment | customer at the till, staff behind it | payment, return or pick-up of an online order: needs the till's data |
 | Till unattended / queue | customer there and no staff; three or more waiting | |
-| Customers together | came in together and stay together | |
+| Customers together | came in together and stay together; time in the children's corner is left out | |
+| Tasting | customer in front of the bar, staff behind it | whether they tasted |
+| Sitting or playing | 20 s or more at the tables or in the children's corner; never reported as waiting | |
+| Handing over a basket | reported as advice | needs the basket to be recognised |
 | Trap: customer beside a busy staff member | reported as advice with low confidence | needs body direction |
 | Trap: staff walks past | nothing reported | |
 
 ## Measured on the staged store
 
-38 true events, 2 staff, 14 customers, 8:43 minutes. Mean of 20 noise seeds; noise = smooth position error per axis, with 3% of the time missing.
+47 true events, 3 staff, 17 customers, 11:30 minutes. Mean of 20 noise seeds; noise = smooth position error per axis, with 3% of the time missing.
 
 | Position error per axis | Precision | Recall | Precision, high confidence only | Recall, high confidence only |
 | --- | --- | --- | --- | --- |
-| none | 0.95 | 1.00 | | |
-| 0.10 m | 0.93 | 0.96 | 0.98 | 0.93 |
-| 0.15 m | 0.92 | 0.94 | 0.98 | 0.91 |
-| 0.20 m | 0.89 | 0.91 | 0.93 | 0.89 |
-| 0.30 m | 0.80 | 0.73 | 0.84 | 0.70 |
+| none | 0.96 | 1.00 | | |
+| 0.10 m | 0.94 | 0.97 | 0.99 | 0.95 |
+| 0.15 m | 0.93 | 0.95 | 0.98 | 0.93 |
+| 0.20 m | 0.91 | 0.94 | 0.95 | 0.92 |
+| 0.30 m | 0.84 | 0.72 | 0.86 | 0.71 |
 
 This checks the rules, not real accuracy: the rules were corrected on this same script, roles were given without errors, and nobody lost their
 identity. The people tracker's median error on the sample recordings is 11 to 19 cm. The two false claims without noise (staff working beside a
@@ -48,8 +59,9 @@ customer; staff and customer leaving in the same direction) are both marked low 
 ## Before real video
 
 1. **Roles.** Label about 200 to 500 crops of staff in uniform and as many of customers from the store's own cameras (an estimate, to be adjusted
-   by the first results), classify every crop, and decide per track by vote. A track without a clear majority stays `unknown` and is not counted. Time behind the till and use
-   of the stock door are a second, independent sign.
+   by the first results), classify every crop, and decide per track by vote. A track without a clear majority stays `unknown` and is not counted. Colour alone is not enough:
+   customers wear blue too, and ceilings and tills are blue. Time behind the till and use of the stock door are a second, independent sign. Staff at
+   the tasting bar dress differently and need their own examples. The public photos are too few and too close to train on.
 2. **Zones.** Mark the door, both sides of the till, the queue and the stock door once per store.
 3. **Cameras.** One should see the till from the side (both sides of the counter), one the door, one the stock door.
 4. **Identity.** The stock room has no camera, so the tracker must recognise the staff member coming out; otherwise "fetching" cannot be found.

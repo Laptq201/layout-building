@@ -71,22 +71,23 @@ export function makePerson(cfg = {}) {
     if (line) { const e = new THREE.Mesh(g, edge); e.renderOrder = 3; joint.add(e); } return m;
   };
   /* body */
-  const dark = shade(shirt, -0.22), lite = shade(shirt, 0.1), T = [], hood = outfit === 'hoodie', dress = outfit === 'dress', SQ = [1, 1, 0.82];
+  const dark = shade(shirt, -0.22), lite = cfg.collar || shade(shirt, 0.1), T = [], hood = outfit === 'hoodie', dress = outfit === 'dress', SQ = [1, 1, 0.82];
   T.push(part(turn(dress ? [[0, -0.16], [0.185, -0.16], [0.18, -0.14], [0.128, 0.05], [0.118, 0.12], [0.128, 0.22], [0.112, 0.29], [0.06, 0.335], [0, 0.34]] : [[0, -0.035], [0.136, -0.035], [0.143, -0.015], [0.137, 0.05], [0.128, 0.13], [0.13, 0.22], [0.114, 0.285], [0.062, 0.33], [0, 0.337]], 40), shirt, { size: SQ }));
   if (hood) {
     T.push(part(new THREE.TorusGeometry(0.131, 0.0155, 10, 40), dark, { at: [0, -0.02, 0], rot: [Math.PI / 2, 0, 0], size: [1, 0.82, 1] }), part(ball(0.06, 20, 14), dark, { at: [0, 0.055, 0.093], size: [1.15, 0.72, 0.36] }), part(new THREE.TorusGeometry(0.074, 0.036, 12, 28), lite, { at: [0, 0.31, -0.03], rot: [1.25, 0, 0], size: [1.08, 1, 1] }));
     for (const s of [-1, 1]) T.push(part(pill(0.0062, 0.075), '#FFFFFF', { at: [s * 0.03, 0.225, 0.108], rot: [-0.16, 0, s * 0.05] }));
   } else if (!dress) {
     T.push(part(new THREE.TorusGeometry(0.057, 0.0155, 10, 32, 5.35), lite, { at: [0, 0.327, 0.004], rot: [Math.PI / 2 + 0.2, 0, Math.PI / 2 + 0.47], size: [1, 0.95, 1.25] }));
-    T.push(part(new THREE.BoxGeometry(0.02, 0.2, 0.008), lite, { at: [0, 0.165, 0.1055], rot: [-0.02, 0, 0] })); for (let i = 0; i < 3; i++) T.push(part(ball(0.0068, 8, 6), dark, { at: [0, 0.1 + i * 0.06, 0.112] }));
+    T.push(part(new THREE.BoxGeometry(0.02, 0.2, 0.008), shade(shirt, 0.1), { at: [0, 0.165, 0.1055], rot: [-0.02, 0, 0] })); for (let i = 0; i < 3; i++) T.push(part(ball(0.0068, 8, 6), dark, { at: [0, 0.1 + i * 0.06, 0.112] }));
     if (outfit === 'polo') T.push(part(new THREE.TorusGeometry(0.139, 0.007, 8, 40), '#FFFFFF', { rot: [Math.PI / 2, 0, 0], size: [1, 0.82, 1] }));
   } else T.push(part(new THREE.TorusGeometry(0.119, 0.011, 8, 36), dark, { at: [0, 0.115, 0], rot: [Math.PI / 2, 0, 0], size: [1, 0.82, 1] }), part(turn([[0.176, -0.155], [0.187, -0.155], [0.184, -0.13], [0.173, -0.13]], 40), lite, { size: SQ }));
   T.push(part(new THREE.CylinderGeometry(0.046, 0.052, 0.07, 18), skin, { at: [0, 0.35, 0] }));
-  if (cfg.apron) {                                 // staff: a cream apron over the blue shirt
+  if (cfg.apron) {                                 // the tasting bar: a light apron on blue straps
     const a = cfg.apron, wrap = (r0, r1, h, y, open) => part(new THREE.CylinderGeometry(r0, r1, h, 28, 1, true, -open / 2, open), a, { at: [0, y, 0], size: SQ });
     const thick = (q) => { const g = q; return g; }; T.push(thick(wrap(0.139, 0.166, 0.2, -0.05, 3.3)), thick(wrap(0.1335, 0.14, 0.17, 0.13, 1.75)), part(new THREE.TorusGeometry(0.139, 0.0085, 8, 40), shade(a, -0.12), { at: [0, 0.047, 0], rot: [Math.PI / 2, 0, 0], size: [1, 0.82, 1] }), part(ball(0.045, 16, 10), shade(a, -0.06), { at: [0, -0.045, 0.118], size: [1.35, 0.8, 0.2] }), part(ball(0.017, 14, 10), '#0213B0', { at: [0.05, 0.17, 0.106], size: [1, 1.25, 0.35] }));
-    for (const s of [-1, 1]) T.push(part(pill(0.0085, 0.1), shade(a, -0.05), { at: [s * 0.066, 0.262, 0.082], rot: [-0.5, 0, s * 0.18] }));
+    for (const s of [-1, 1]) T.push(part(pill(0.0085, 0.1), cfg.strap || shade(a, -0.05), { at: [s * 0.066, 0.262, 0.082], rot: [-0.5, 0, s * 0.18] }));
   }
+  if (cfg.strap) T.push(part(new THREE.TorusGeometry(0.068, 0.0085, 8, 30), cfg.strap, { at: [0, 0.318, 0], rot: [Math.PI / 2 + 0.2, 0, 0] }), part(new THREE.TorusGeometry(0.142, 0.0075, 8, 40), cfg.strap, { at: [0, 0.047, -0.002], rot: [Math.PI / 2, 0, 0], size: [1, 0.82, 1] }), part(ball(0.02, 12, 8), cfg.strap, { at: [0, 0.047, -0.118], size: [1.7, 0.9, 0.6] }));
   put(spine, T, cloth);
   if (cfg.apron) spine.children[0].material = Object.assign(cloth.clone(), { side: THREE.DoubleSide, onBeforeCompile: cloth.onBeforeCompile, customProgramCacheKey: cloth.customProgramCacheKey });
   /* legs */

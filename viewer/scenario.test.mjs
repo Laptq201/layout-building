@@ -6,6 +6,7 @@ import { blank, stage } from './scenario.mjs';
 import { CASES, SERVICE, serviceFigures, serving, verdicts } from './service.js';
 import { applySurroundings } from './surroundings.js';
 import { Nav } from './nav.js';
+import { createStore } from './engine.js';
 
 const sur = JSON.parse(readFileSync(new URL('./surroundings/store_model.json', import.meta.url))), { scene, truth } = stage(sur);
 
@@ -27,4 +28,8 @@ test('verdicts: found, unsure, missed; and what a person is said to be doing', (
   assert.equal(v([ev()]), 'right'); assert.equal(v([ev({ confidence: 'low' })]), 'unsure'); assert.equal(v([], [ev()]), 'wrong'); assert.equal(v([ev()], [], [ev()]), 'wrong');
   const n = (i) => `<${i}>`; assert.equal(serving('NV1', [ev()], 3, n).text, 'Tư vấn <K1>'); assert.equal(serving('K1', [ev({ confidence: 'low' })], 3, n).text, 'Có thể đang được <NV1> tư vấn'); assert.equal(serving('K1', [ev()], 9, n), null);
   assert.equal(serviceFigures([ev(), ev({ kind: 'greet' }), ev({ kind: 'not_greeted', staff: null })])[0][1], '1 / 2');
+});
+test('simulated staff in the model store do not take the place of the staged ones', () => {
+  const st = createStore(applySurroundings(scene, sur)); st.setTracks(false); const a = st.addStaff(), b = st.addStaff(); for (let i = 0; i < 300; i++) st.step(0.1);
+  for (const s of [a, b]) { assert.equal(st.actors.get(s.id).source, 'sim'); assert.ok(st.actors.get(s.id).visible); } assert.ok(!scene.people.some((p) => p.id === a.id));
 });

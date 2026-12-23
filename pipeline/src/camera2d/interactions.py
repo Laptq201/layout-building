@@ -23,6 +23,7 @@ RULES: dict[str, Any] = {
     "fetch_prior_s": 2.0, "fetch_s": 120.0, "restock_s": 8.0,
     "escort_m": 1.8, "escort_mps": 0.45, "escort_deg": 50.0, "escort_s": 2.5, "escort_then_s": 2.0,
     "group_entry_s": 6.0, "group_m": 2.0, "group_frac": 0.6, "group_min_s": 20.0,
+    "tasting_s": 5.0, "rest_s": 20.0, "rest_gap_s": 3.0,
 }
 
 
@@ -192,9 +193,13 @@ def detect(scene: dict[str, Any], rules: dict[str, Any] | None = None) -> list[d
     till_c_m, till_c_z = _zm("till_customer")
     queue_m, queue_z = _zm("queue")
     stock_m, stock_z = _zm("stock")
+    taste_s_m, _ = _zm("tasting_staff")
+    taste_c_m, taste_c_z = _zm("tasting_customer")
+    seats_m, seats_z = _zm("seats")
+    kids_m, kids_z = _zm("kids")
     doors = [(zid, dist_to_polygon(pos, poly)) for zid, poly in zones_by.get("door", [])]
     shelf_dist = [(sid, dist_to_polygon(pos, poly)) for sid, poly in shelves]
-    in_till_zone, gap_s, hyst = till_s_m | till_c_m | queue_m, r["gap_s"], r["hyst_m"]
+    in_till_zone, gap_s, hyst = till_s_m | till_c_m | queue_m | taste_s_m | taste_c_m, r["gap_s"], r["hyst_m"]
     pair_d = {(s, c): np.hypot(pos[s, :, 0] - pos[c, :, 0], pos[s, :, 1] - pos[c, :, 1])
               for s in staff_i for c in cust_i}
     events: list[dict[str, Any]] = []
@@ -248,7 +253,7 @@ def detect(scene: dict[str, Any], rules: dict[str, Any] | None = None) -> list[d
             at_sh = np.zeros(n_t, dtype=bool)
             for _, sd in shelf_dist:
                 at_sh |= _hysteresis(sd[c], r["shelf_m"], r["shelf_m"] + hyst)
-            for ra, rb in _runs(still[c] & at_sh & ~any_s & ~in_till_zone[c], dt, r["unserved_s"], gap_s):
+            for ra, rb in _runs(still[c] & at_sh & ~any_s & ~in_till_zone[c] & ~seats_m[c] & ~kids_m[c], dt, r["unserved_s"], gap_s):
                 served_after = bool(any_s[rb:min(n_t, rb + int(round(gap_s / dt)) + 2)].any())
                 events.append(_evt("unserved", None, [ids[c]], ra * dt, rb * dt,
                                    where=_nearest_shelf(pos[c, ra:rb], shelves, r["shelf_m"] + hyst),
@@ -275,6 +280,17 @@ def detect(scene: dict[str, Any], rules: dict[str, Any] | None = None) -> list[d
             who = [ids[cust_i[ci]] for ci in range(len(cust_i)) if in_q[ci, ra:rb].any()]
             wz = next((zid for zid, zm in queue_z + till_c_z if zm[cust_i, ra:rb].any()), None)
             events.append(_evt("queue", None, who, ra * dt, rb * dt, where=wz, info={"max": int(cnt[ra:rb].max())}))
+
+    # tasting: like the till, a bar with staff behind it; rest: a long stay at the tables or in the children's corner is not waiting
+    for s in staff_i:
+        for c in cust_i:
+            for ra, rb in _runs(still[c] & taste_c_m[c] & taste_s_m[s], dt, r["tasting_s"], gap_s):
+                wz = next((zid for zid, zm in taste_c_z if zm[c, ra:rb].any()), None)
+                events.append(_evt("tasting", ids[s], [ids[c]], ra * dt, rb * dt, where=wz))
+    for c in cust_i:
+        for zid, zm in seats_z + kids_z:
+            events.extend(_evt("rest", None, [ids[c]], ra * dt, rb * dt, where=zid)
+                          for ra, rb in _runs(zm[c], dt, r["rest_s"], r["rest_gap_s"]))
 
     # 7. fetch & 8. restock & 9. escort
     if stock_z:
@@ -340,8 +356,10 @@ def detect(scene: dict[str, Any], rules: dict[str, Any] | None = None) -> list[d
                 n_both = int(both.sum())
                 if abs(i0 - j0) * dt > r["group_entry_s"] + 1e-9 or n_both * dt < r["group_min_s"] - 1e-9:
                     continue
+                both &= ~kids_m[ci] & ~kids_m[cj]      # a child playing apart is still with its parent
+                n_both = int(both.sum())
                 d_ij = np.hypot(pos[ci, both, 0] - pos[cj, both, 0], pos[ci, both, 1] - pos[cj, both, 1])
-                if float((d_ij <= r["group_m"]).sum()) >= r["group_frac"] * n_both:
+                if float((d_ij <= r["group_m"]).sum()) >= r["group_frac"] * max(n_both, 1):
                     par[_find(i)] = _find(j)
         comps: dict[int, list[tuple[int, int, int, str]]] = {}
         for i, entry in enumerate(door_entries):

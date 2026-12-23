@@ -4,7 +4,7 @@ import { EPISODES } from './social.js';
 
 export const SERVICE = {
   greet: 'Chào khách', not_greeted: 'Khách vào, không ai chào', consult: 'Tư vấn', unserved: 'Khách đứng lâu, chưa ai hỗ trợ', escort: 'Dẫn khách đi', fetch: 'Vào kho lấy hàng cho khách',
-  restock: 'Làm việc tại kệ', checkout: 'Thanh toán ở quầy', till_unattended: 'Khách chờ, quầy trống', queue: 'Xếp hàng ở quầy', group: 'Khách đi cùng nhau',
+  restock: 'Làm việc tại kệ', checkout: 'Thanh toán ở quầy', till_unattended: 'Khách chờ, quầy trống', queue: 'Xếp hàng ở quầy', group: 'Khách đi cùng nhau', tasting: 'Nếm thử ở quầy', rest: 'Ngồi nghỉ hoặc chơi',
 };
 export const BAD = new Set(['not_greeted', 'unserved', 'till_unattended', 'queue']);
 Object.assign(EPISODES, Object.fromEntries(Object.entries(SERVICE).map(([k, v]) => [`s_${k}`, v])));
@@ -24,24 +24,27 @@ export const CASES = {
   queue: ['Xếp hàng ở quầy', 'Từ 3 khách cùng chờ ở quầy.', ''],
   no_cashier: ['Quầy trống khi khách chờ', 'Có khách ở quầy, không có nhân viên sau quầy.', ''],
   pickup: ['Nhận đơn đặt trên mạng', 'Khách ở quầy, nhân viên lấy hàng ở kệ đơn đặt trước.', 'Nhìn vị trí thì giống thanh toán. Muốn tách riêng cần dữ liệu máy tính tiền.'],
+  tasting: ['Mời khách nếm thử', 'Khách dừng trước quầy nếm thử, có nhân viên đứng sau quầy.', 'Nhân viên ở đây mặc áo kem và tạp dề, không phải áo polo xanh: phải học riêng.'],
+  rest: ['Khách ngồi lâu, không phải đang chờ', 'Khách ở bàn ngồi từ 20 giây: không báo là chờ hỗ trợ.', ''],
+  kids: ['Bé chơi, bố mẹ mua hàng, nhân viên đưa giỏ', 'Bé ở góc trẻ em vẫn tính chung một lượt với người lớn đi cùng.', 'Vị trí chỉ thấy nhân viên tới gần, nên ghi là tư vấn. Muốn biết là đưa giỏ phải nhận ra cái giỏ.'],
 };
 /** The equipment of the model store: why it matters and the words to look for it with (SAM 3 prompts). */
 export const EQUIPMENT = [
-  ['Quầy thu ngân và máy tính tiền', 'Thanh toán, hàng chờ, quầy trống', 'cash register, checkout counter'], ['Tủ mát', 'Khách xem sữa chua, sữa tươi', 'open refrigerated display case'], ['Kệ hàng', 'Đứng lâu, tư vấn, xếp hàng', 'store shelf'],
-  ['Tủ kem', 'Khách xem kem', 'chest freezer'], ['Kệ đơn đặt trước', 'Tách nhận đơn với thanh toán', 'parcel shelf behind counter'], ['Bàn dùng thử', 'Mời khách dùng thử', 'round display table'],
+  ['Quầy thu ngân và máy tính tiền', 'Thanh toán, hàng chờ, quầy trống', 'cash register, checkout counter'], ['Dây chắn xếp hàng', 'Đếm người chờ', 'queue barrier post'], ['Tủ mát', 'Khách xem sữa chua, sữa tươi', 'open refrigerated display case'], ['Kệ hàng', 'Đứng lâu, tư vấn, xếp hàng', 'store shelf'],
+  ['Tủ kem', 'Khách xem kem', 'chest freezer'], ['Kệ đơn đặt trước', 'Tách nhận đơn với thanh toán', 'parcel shelf behind counter'], ['Quầy nếm thử', 'Mời khách nếm thử', 'tasting counter, bar counter'], ['Bàn ngồi, góc trẻ em', 'Ở lâu nhưng không phải chờ', 'table with chairs, kids table'], ['Bàn quà tặng', 'Khách xem quà', 'round display table'],
   ['Cửa ra vào', 'Đếm lượt khách, chào khách', 'store entrance door'], ['Cửa kho', 'Lấy hàng cho khách', 'stock room door'], ['Giỏ xách, xe đẩy hàng', 'Đồ di động, không tính là kệ', 'shopping basket, hand trolley'],
 ];
 
 export const serviceEpisodes = (events, posAt) => events.filter((e) => e.kind !== 'group').map((e) => {
   const ids = [e.staff, ...e.customers].filter(Boolean), q = posAt(ids[ids.length - 1], (e.a + e.b) / 2) || [0, 0]; return { kind: `s_${e.kind}`, ids, a: e.a, b: e.b, x: q[0], y: q[1], cat: null, key: null, low: e.confidence === 'low' };
 });
-const RANK = ['consult', 'checkout', 'escort', 'greet', 'fetch', 'unserved', 'till_unattended', 'restock'];
+const RANK = ['consult', 'checkout', 'tasting', 'escort', 'greet', 'fetch', 'unserved', 'till_unattended', 'rest', 'restock'];
 /** What one person is doing at t according to the events, or null. */
 export function serving(id, events, t, name) {
   const mine = events.filter((e) => t >= e.a && t < e.b && (e.staff === id || e.customers.includes(id))); let e; for (const k of RANK) if ((e = mine.find((q) => q.kind === k))) break; if (!e) return null;
   const staff = e.staff === id, who = staff ? e.customers.map(name).join(', ') : e.staff && name(e.staff), other = staff ? e.customers[0] : e.staff, low = e.confidence === 'low' ? 'Có thể đang ' : '', T = (a, b) => { const s = staff ? a : b; return low ? low + s[0].toLowerCase() + s.slice(1) : s; };
-  const text = { consult: T(`Tư vấn ${who}`, `Được ${who} tư vấn`), checkout: T(`Tính tiền cho ${who}`, `Thanh toán với ${who}`), escort: T(`Dẫn ${who} đi`, `Đi cùng ${who}`), greet: T(`Chào ${who}`, `Được ${who} chào`), fetch: T(`Lấy hàng cho ${who}`, `Chờ ${who} lấy hàng`), unserved: 'Đứng lâu, chưa ai hỗ trợ', till_unattended: 'Chờ ở quầy trống', restock: 'Làm việc tại kệ' }[e.kind];
-  return { state: { checkout: 'counter', till_unattended: 'counter', restock: 'shelf', unserved: 'shelf' }[e.kind] || 'together', text, short: text, with: other || undefined, since: e.a };
+  const text = { consult: T(`Tư vấn ${who}`, `Được ${who} tư vấn`), checkout: T(`Tính tiền cho ${who}`, `Thanh toán với ${who}`), escort: T(`Dẫn ${who} đi`, `Đi cùng ${who}`), greet: T(`Chào ${who}`, `Được ${who} chào`), fetch: T(`Lấy hàng cho ${who}`, `Chờ ${who} lấy hàng`), unserved: 'Đứng lâu, chưa ai hỗ trợ', till_unattended: 'Chờ ở quầy trống', restock: 'Làm việc tại kệ', tasting: T(`Mời ${who} nếm thử`, `Nếm thử với ${who}`), rest: 'Ngồi nghỉ, chơi' }[e.kind];
+  return { state: { checkout: 'counter', till_unattended: 'counter', restock: 'shelf', unserved: 'shelf', rest: 'table' }[e.kind] || 'together', text, short: text, with: other || undefined, since: e.a };
 }
 
 export function serviceFigures(events) {

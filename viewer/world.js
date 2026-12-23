@@ -197,6 +197,7 @@ export function createWorld(stage, scene, looks = {}) {
     g.fillStyle = dot; g.beginPath(); g.arc(w / 2, h * 0.36, w * 0.24, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(w * 0.2, h * 0.88, w * 0.6, 4);
   });
   const bottleGeo = new THREE.LatheGeometry([[0, 0], [0.042, 0], [0.046, 0.01], [0.046, 0.12], [0.02, 0.165], [0.02, 0.18], [0.025, 0.18], [0.025, 0.205], [0, 0.205]].map(([x, y]) => new THREE.Vector2(x, y - 0.1)), 18);
+  const red = mat('#B3202E', { roughness: 0.45 });                      // coolers and freezer, as in the photos
   const cupGeo = new THREE.CylinderGeometry(0.052, 0.04, 0.1, 18).translate(0, -0.045, 0), cartonGeo = new RoundedBoxGeometry(0.094, 0.2, 0.08, 2, 0.01), smallGeo = new RoundedBoxGeometry(0.1, 0.14, 0.07, 2, 0.008).translate(0, -0.03, 0);
   const tinGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.13, 20).translate(0, -0.035, 0), wedgeGeo = new RoundedBoxGeometry(0.1, 0.07, 0.08, 2, 0.02).translate(0, -0.065, 0);
   // two made-up packs per kind of goods (plan.js)
@@ -217,7 +218,7 @@ export function createWorld(stage, scene, looks = {}) {
   function buildFridge(s, si, faces) {
     const o = shelfFrame(s.polygon), g = new THREE.Group(), M = new THREE.Matrix4(), side = Object.keys(faces)[0], front = side === 'up' ? -1 : 1, list = faces[side], H = 1.5, white = mat('#F4F7FC', { roughness: 0.35 }), cold = mat('#DCEBFA', { roughness: 0.3 }), spots = new Map(), n = Math.floor((o.w - 0.16) / 0.125);
     g.position.set(o.x, 0, -o.y); g.rotation.y = o.a; const put = (m, x, y, z) => { m.position.set(x, y, z * front); g.add(m); return m; };
-    put(box(o.w, 0.24, o.d, white), 0, 0.12, 0); put(box(o.w, H, 0.06, cold), 0, H / 2, -o.d / 2 + 0.03); put(box(o.w, 0.12, o.d * 0.55, navy), 0, H, -o.d * 0.22);
+    put(box(o.w, 0.24, o.d, white), 0, 0.12, 0); put(box(o.w, H, 0.06, cold), 0, H / 2, -o.d / 2 + 0.03); put(box(o.w, 0.16, o.d * 0.55, red), 0, H, -o.d * 0.22); put(box(o.w + 0.004, 0.09, 0.02, red), 0, 0.06, o.d / 2);
     for (const x of [-1, 1]) put(box(0.05, H, o.d * 0.9, white), x * (o.w / 2 - 0.025), H / 2, -o.d * 0.05);
     [[0.3, 0.9], [0.62, 0.72], [0.92, 0.6], [1.2, 0.5]].forEach(([y, k], j) => {
       const D = o.d * k, z0 = -o.d / 2 + D; put(box(o.w - 0.1, 0.025, D, cold), 0, y, -o.d / 2 + D / 2); const l = new THREE.Mesh(new THREE.BoxGeometry(o.w - 0.12, 0.014, 0.014), led); put(l, 0, y + 0.23, z0 - 0.02);
@@ -231,7 +232,7 @@ export function createWorld(stage, scene, looks = {}) {
     if (s.kind === 'fridge') return buildFridge(s, si, faces);
     const o = shelfFrame(s.polygon), g = new THREE.Group(); g.position.set(o.x, 0, -o.y); g.rotation.y = o.a;
     // three oak steps, each narrower, so the goods on every board can be seen from above (shelf heights are not measured)
-    const steps = o.d < 0.55 ? [[1, 0.3], [0.52, 0.62]] : [[1, 0.3], [0.68, 0.62], [0.34, 0.94]], n = Math.floor((o.w - 0.12) / 0.125), spots = new Map(), only = Object.keys(faces).length < 2 ? Object.keys(faces)[0] : null;
+    const steps = s.kind === 'island' ? [[1, 0.42], [0.5, 0.62]] : o.d < 0.55 ? [[1, 0.3], [0.52, 0.62]] : [[1, 0.3], [0.68, 0.62], [0.34, 0.94]], n = Math.floor((o.w - 0.12) / 0.125), spots = new Map(), only = Object.keys(faces).length < 2 ? Object.keys(faces)[0] : null;
     steps.forEach(([f, y], j) => {
       const D = o.d * f, b = box(o.w, 0.045, D, oak); b.position.y = y; g.add(b);
       const kick = box(o.w - 0.05, y - 0.02, Math.max(0.05, D - 0.07), mat(j ? '#F3E6CC' : C.oakDark)); kick.position.y = (y - 0.02) / 2; g.add(kick);
@@ -273,7 +274,30 @@ export function createWorld(stage, scene, looks = {}) {
     for (const f of list) {
       const g = new THREE.Group(), put = (o, x, y, z) => { o.position.set(x, y, z); g.add(o); return o; }; g.position.set(f.x, 0, -f.y); g.rotation.y = f.a; all.add(g);
       const { w, d } = f;
-      if (f.kind === 'counter') {
+      if (f.kind === 'counter' && f.tills) {         // blue tiles, a lit niche with goods, two screens
+        const tile = [mat('#2B62C9', { roughness: 0.3 }), mat('#1F50B4', { roughness: 0.3 }), mat('#3A74D8', { roughness: 0.3 })], n = Math.round(w / 0.1), z = d / 2 - 0.02;
+        put(box(w, 0.86, d - 0.08, mat('#1B469F')), 0, 0.43, 0); put(box(w + 0.05, 0.05, d + 0.03, mat('#2B62C9', { roughness: 0.3 })), 0, 0.885, 0);
+        for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const x = (i - (n - 1) / 2) * w / n; if (Math.abs(x) < w * 0.34 && (j === 1 || j === 2)) continue; put(box(w / n - 0.012, 0.195, 0.02, tile[(i * 7 + j * 3) % 3], 0.004), x, 0.11 + j * 0.21, z); }
+        put(box(w * 0.68, 0.4, 0.01, cream), 0, 0.425, z - 0.005); put(box(w * 0.68, 0.015, 0.03, led), 0, 0.615, z); put(box(w * 0.68, 0.02, 0.06, oak), 0, 0.42, z + 0.01);
+        for (let i = 0; i < 9; i++) for (const y of [0.29, 0.49]) put(box(0.07, 0.11, 0.05, mat(['#F2C230', '#FFFFFF', '#2E9B57'][Math.floor(i / 3)])), (i - 4) * w * 0.07, y, z + 0.02);
+        for (let i = 0; i < f.tills; i++) { const x = ((i + 0.5) / f.tills - 0.5) * w * 0.9, s = put(box(0.34, 0.25, 0.025, mat('#22283A', { roughness: 0.3 })), x, 1.1, -0.06); s.rotation.x = 0.2; put(box(0.05, 0.14, 0.05, mat('#22283A')), x, 0.96, -0.06); put(box(0.12, 0.05, 0.14, mat('#D7DDEA')), x + 0.27, 0.93, 0.1); }
+      } else if (f.kind === 'bar') {                 // tasting bar: oak front, a blank light sign, jugs and cups
+        put(box(w, 0.86, d - 0.06, oak), 0, 0.43, 0); put(box(w + 0.08, 0.06, d + 0.04, mat('#E9CFA0', { roughness: 0.5 })), 0, 0.89, 0); put(box(w * 0.5, 0.2, 0.03, cream, 0.04), 0, 0.55, d / 2 - 0.02); put(box(w * 0.34, 0.05, 0.035, mat('#27B7B0'), 0.02), 0, 0.55, d / 2 - 0.018);
+        for (let i = 0; i < 9; i++) { const c = put(new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.027, 0.075, 14), cream), -w * 0.1 + (i % 5) * 0.11, 0.955, i > 4 ? 0.17 : 0.06); c.castShadow = true; }
+        for (let i = 0; i < 6; i++) put(box(0.075, 0.17, 0.065, mat(i < 3 ? '#F2C230' : '#2A9BE0')), w * 0.28 + (i % 3) * 0.1, 1.0, i < 3 ? 0.12 : 0); for (const i of [0, 1]) { const c = put(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.2, 18), mat(i ? '#C9D0DE' : '#22283A', { roughness: 0.3 })), -w * 0.4 + i * 0.2, 1.01, -0.04); c.castShadow = true; }
+      } else if (f.kind === 'kids') {                // low table with paper and pencils, bright stools, a play mat
+        const mat2 = new THREE.Mesh(new THREE.PlaneGeometry(w + 1.5, d + 1.1).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#BFE3D0', roughness: 0.95 })); mat2.receiveShadow = true; put(mat2, 0, 0.011, 0);
+        put(box(w, 0.05, d, mat('#1F6BE0', { roughness: 0.4 }), 0.04), 0, 0.44, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) put(box(0.05, 0.42, 0.05, mat('#F4F7FC')), x * (w / 2 - 0.07), 0.21, z * (d / 2 - 0.07));
+        put(box(0.22, 0.006, 0.16, cream), -0.22, 0.47, 0.06); put(box(0.22, 0.006, 0.16, cream), 0.24, 0.47, -0.04); ['#E2604F', '#2E9B57', '#F0B23C'].forEach((c, i) => { const p = put(box(0.1, 0.012, 0.012, mat(c)), 0.02 + i * 0.03, 0.472, 0.08 - i * 0.05); p.rotation.y = i; });
+        [['#E2604F', -0.35, -1], ['#F0B23C', 0.3, -1], ['#2E9B57', -0.35, 1]].forEach(([c, x, s]) => { const o = put(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.27, 24), mat(c)), x * w, 0.135, s * (d / 2 + 0.2)); o.castShadow = true; });
+      } else if (f.kind === 'books') {
+        put(box(w, 1.0, 0.03, oak), 0, 0.5, -d / 2 + 0.015); for (const x of [-1, 1]) put(box(0.035, 1.0, d, oak), x * (w / 2 - 0.018), 0.5, 0); for (const y of [0.04, 0.36, 0.68, 0.99]) put(box(w, 0.03, d, oak), 0, y, 0);
+        const col = ['#E2604F', '#2A9BE0', '#F0B23C', '#2E9B57', '#F7F1E2', '#7D5BC0'], n = Math.floor((w - 0.12) / 0.055); for (const [j, y] of [0.06, 0.38, 0.7].entries()) for (let i = 0; i < n; i++) if ((i * 3 + j * 5) % 11 > 1) { const h = 0.17 + ((i * 7 + j) % 4) * 0.02; put(box(0.042, h, d * 0.6, mat(col[(i + j * 2) % 6]), 0.004), -w / 2 + 0.09 + i * 0.055, y + h / 2, 0); }
+      } else if (f.kind === 'divider') {             // back wall of the coolers towards the sitting area
+        put(box(w, 1.62, d, oak), 0, 0.81, 0); const n = Math.floor(w / 0.12); for (let i = 0; i < n; i++) put(box(0.05, 1.56, 0.03, mat('#E9CFA0')), (i - (n - 1) / 2) * w / n, 0.8, d / 2);
+      } else if (f.kind === 'barrier') {             // posts and a belt beside the queue
+        const steel = mat('#3A3F4E', { roughness: 0.3, metalness: 0.4 }), n = Math.max(2, Math.round(w / 1.1) + 1); for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * (w - 0.06); for (const [r, h, y] of [[0.022, 0.86, 0.43], [0.12, 0.025, 0.014], [0.034, 0.05, 0.86]]) { const o = put(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), steel), x, y, 0); o.castShadow = true; } } put(box(w - 0.06, 0.055, 0.012, mat('#2A9BE0'), 0.003), 0, 0.8, 0);
+      } else if (f.kind === 'counter') {
         put(box(w, 0.82, d - 0.06, oak), 0, 0.41, 0); put(box(w + 0.06, 0.05, d + 0.02, mat('#E9CFA0', { roughness: 0.5 })), 0, 0.845, 0); put(box(w + 0.07, 0.052, 0.05, navy), 0, 0.846, d / 2 - 0.02); put(box(w, 0.12, 0.02, navy), 0, 0.7, d / 2 - 0.02);
         const s = put(box(0.34, 0.24, 0.025, mat('#22283A', { roughness: 0.3 })), -w * 0.22, 1.05, 0); s.rotation.x = 0.25; put(box(0.05, 0.14, 0.05, cream), -w * 0.22, 0.93, 0); put(box(0.2, 0.06, 0.16, mat('#D7DDEA')), w * 0.08, 0.9, 0);
       } else if (f.kind === 'table') {
@@ -281,14 +305,14 @@ export function createWorld(stage, scene, looks = {}) {
       } else if (f.kind === 'desk') {                // a plain table
         put(box(w, 0.05, d, oak), 0, 0.72, 0); put(box(w - 0.1, 0.04, d - 0.1, oak), 0, 0.24, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) put(box(0.05, 0.7, 0.05, navy, 0.01), x * (w / 2 - 0.05), 0.35, z * (d / 2 - 0.05));
       } else if (f.kind === 'freezer') {             // ice cream chest with sliding glass lids
-        const white = mat('#F4F7FC', { roughness: 0.35 }); put(box(w, 0.7, d, white, 0.05), 0, 0.37, 0); put(box(w + 0.01, 0.12, d + 0.01, navy, 0.02), 0, 0.5, 0); put(box(w - 0.1, 0.02, d - 0.1, mat('#BFE3F7', { roughness: 0.1 }), 0.02), 0, 0.73, 0); put(box(0.03, 0.035, d - 0.08, white, 0.01), 0, 0.74, 0);
+        const white = mat('#F4F7FC', { roughness: 0.35 }); put(box(w, 0.7, d, white, 0.05), 0, 0.37, 0); for (const y of [0.2, 0.34, 0.48, 0.62]) put(box(w + 0.012, 0.1, d + 0.012, red, 0.02), 0, y, 0); put(box(w - 0.1, 0.02, d - 0.1, mat('#BFE3F7', { roughness: 0.1 }), 0.02), 0, 0.73, 0); put(box(0.03, 0.035, d - 0.08, white, 0.01), 0, 0.74, 0);
         const pop = ['#F2B8C6', '#F7E1A6', '#A9D8B8', '#C9B6E8']; for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) put(box(0.1, 0.02, 0.13, mat(pop[(i + j * 3) % 4])), (i - 4.5) * (w - 0.24) / 10, 0.745, (j - 1) * 0.19);
       } else if (f.kind === 'pickup') {              // parcels waiting for the people who ordered online
         for (const y of [0.1, 0.55, 1.0]) { put(box(w, 0.04, d, oak), 0, y, 0); for (let i = 0; i < 4; i++) if ((i + y * 10) % 5 > 0.6) put(box(0.26, 0.24, 0.24, mat(i % 2 ? '#C89B66' : '#F7F1E2')), (i - 1.5) * w / 4.2, y + 0.14, 0); }
         for (const x of [-1, 1]) put(box(0.04, 1.3, d, navy, 0.01), x * w / 2, 0.65, 0);
-      } else if (f.kind === 'promo') {               // round table: things to taste
+      } else if (f.kind === 'gifts') {               // round table: soft toys and mugs
         const top = put(new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, 0.05, 36), oak), 0, 0.72, 0), leg = put(new THREE.Mesh(new THREE.CylinderGeometry(w * 0.16, w * 0.3, 0.7, 24), navy), 0, 0.35, 0); top.castShadow = leg.castShadow = true;
-        for (let i = 0; i < 7; i++) { const c = put(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.08, 14), cream), Math.cos(i * 0.9) * w * 0.32, 0.785, Math.sin(i * 0.9) * w * 0.32); c.castShadow = true; } put(box(0.09, 0.24, 0.09, mat('#2A5FE0')), 0, 0.87, 0);
+        for (let i = 0; i < 7; i++) { const c = put(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.028, 0.08, 14), cream), Math.cos(i * 0.9) * w * 0.32, 0.785, Math.sin(i * 0.9) * w * 0.32); c.castShadow = true; } for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.4, r = i ? w * 0.17 : 0, y = i ? 0.8 : 0.86, fur = mat(i % 2 ? '#A9713F' : '#C08A55', { roughness: 0.95 }), S = (q, x, h, z) => { const o = put(new THREE.Mesh(new THREE.SphereGeometry(q, 18, 14), fur), Math.cos(a) * r + x, y + h, Math.sin(a) * r + z); o.castShadow = true; }; S(0.062, 0, 0, 0); S(0.05, 0, 0.09, 0); S(0.018, -0.038, 0.13, 0); S(0.018, 0.038, 0.13, 0); }
       } else if (f.kind === 'baskets') {
         const m = mat('#2A5FE0', { roughness: 0.5 }), rim = mat('#F4F6FA'); for (let h = 0; h < 6; h++) { put(box(w - h * 0.008, 0.06, d - h * 0.008, h % 2 ? m : rim, 0.02), 0, 0.05 + h * 0.065, 0); } put(box(w - 0.08, 0.02, d - 0.08, mat('#17337F')), 0, 0.42, 0);
       } else if (f.kind === 'trolley') {             // flat trolley with cartons for restocking
@@ -330,21 +354,24 @@ export function createWorld(stage, scene, looks = {}) {
   // a small nose on the ring points where the person faces: the figure itself may turn a little towards the viewer
   const nosed = (g, r) => mergeGeometries([g.toNonIndexed(), new THREE.ShapeGeometry(new THREE.Shape([[-0.085, -r + 0.012], [0, -r - 0.1], [0.085, -r + 0.012]].map(([x, y]) => new THREE.Vector2(x, y)))).toNonIndexed()]);
   const BIG = 1.08, ringGeo = nosed(new THREE.RingGeometry(0.255, 0.29, 56), 0.29), discGeo = nosed(new THREE.CircleGeometry(0.29, 48), 0.29);   // recorded: ring, simulated: disc
+  // as in Vinamilk's own store photos: blue polo with white trim and dark trousers; at the tasting bar a cream shirt and a light apron on blue straps
+  const uniform = (a, i) => { const k = (Number(String(a.id).replace(/\D/g, '')) || i) % 3; return { name: a.id, pants: '#23262F', shoes: '#2B2E38', hair: '#2B2024', style: ['bun', 'crop', 'ponytail'][k], ...(a.job === 'tasting' ? { shirt: '#EADCC2', apron: '#FFFDF4', strap: '#1F4FD8' } : { shirt: '#1F4FD8', outfit: 'polo', collar: '#FFFFFF' }) }; };
   function add(a, i) {
     const staff = a.role === 'staff';
     const own = a.source === 'track' ? looks[a.id] : null;            // dressed as in the video; one skin tone for all, nobody's is read off
     const P = makePerson(own ? { name: a.id, ...own } : staff
-      ? { name: a.id, shirt: '#2F62E0', pants: '#2F3446', hair: '#33262A', outfit: 'polo', apron: '#FFF6E2', cap: '#2F62E0' }
+      ? uniform(a, i)
       : { name: a.id, shirt: SHIRTS[i % SHIRTS.length], hair: HAIRS[i % HAIRS.length], pants: ['#3C4358', '#5574AE', '#7A6A58', '#33343F'][i % 4], style: ['bob', 'plain', 'long', 'spiky', 'bun', 'crop'][i % 6], outfit: ['shirt', 'polo', 'dress', 'hoodie', 'shirt', 'polo'][i % 6], acc: ['tote', 'glasses', 'tote', '', 'glasses', ''][i % 6] }), { root } = P;
     const ring = new THREE.Mesh(a.source === 'track' ? ringGeo : discGeo, new THREE.MeshBasicMaterial({ color: staff ? '#2C62F0' : '#F09A2A', toneMapped: false, transparent: true, opacity: a.source === 'track' ? 0.95 : 0.55, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; ring.renderOrder = 1.5;
     const crate = new THREE.Group(), c = box(0.36, 0.26, 0.28, carton), t = box(0.365, 0.262, 0.06, blue, 0.004); crate.add(c, t);
     crate.position.set(0, 0.16, 0.3); crate.visible = false; P.spine.add(crate);
     const milk = box(0.08, 0.15, 0.07, blue); const cap = box(0.083, 0.045, 0.073, mat('#F4F6FA')); cap.position.y = 0.02; milk.add(cap); milk.position.set(0, -0.045, 0.045); milk.visible = false; P.armR.hand.add(milk);
-    let chair = null; if (own?.sit || (a.source === 'track' && scene.fixtures?.some((f) => f.seats))) { const ch = chair = new THREE.Group(), at = (o, y, z) => { o.position.set(0, y, z); ch.add(o); }; at(box(0.33, 0.045, 0.3, seatM), 0.19, 0.01); at(box(0.31, 0.3, 0.04, seatM, 0.04), 0.42, -0.16); at(box(0.04, 0.17, 0.04, seatM), 0.1, 0); for (const q of [0, 1]) { const f = box(0.34, 0.03, 0.05, seatM); f.rotation.y = Math.PI / 4 + (q * Math.PI) / 2; at(f, 0.03, 0); } root.add(ch); }
+    const basket = new THREE.Group(), bm = mat('#1F4FD8', { roughness: 0.5 }), bh = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.008, 6, 20, Math.PI), mat('#22283A')); basket.add(box(0.27, 0.13, 0.19, bm, 0.03), bh); bh.position.y = 0.06; basket.position.set(0, -0.12, 0.02); basket.visible = false; P.armL.hand.add(basket);
+    let chair = null; if (own?.sit || (a.source === 'track' && scene.fixtures?.some((f) => f.seats))) { const ch = chair = new THREE.Group(), at = (o, y, z) => { o.position.set(0, y, z); ch.add(o); }; if (scene.staged) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.2, 24), a.child ? mat('#7D5BC0') : oak); s.castShadow = true; at(s, 0.1, 0); } else { at(box(0.33, 0.045, 0.3, seatM), 0.19, 0.01); at(box(0.31, 0.3, 0.04, seatM, 0.04), 0.42, -0.16); at(box(0.04, 0.17, 0.04, seatM), 0.1, 0); for (const q of [0, 1]) { const f = box(0.34, 0.03, 0.05, seatM); f.rotation.y = Math.PI / 4 + (q * Math.PI) / 2; at(f, 0.03, 0); } } root.add(ch); }
     root.rotation.y = Math.atan2(Math.cos(a.heading), -Math.sin(a.heading));
-    const stand = new THREE.Group(), lean = new THREE.Group(); lean.add(root); stand.add(lean, ring, P.shadow); root.scale.setScalar(BIG); scn.add(stand);
-    const p = { stand, lean, root, P, crate, milk, yaw: root.rotation.y, ph: i * 1.7, role: a.role, ring, sit: !!own?.sit, chair }; people.set(a.id, p); return p;
+    const stand = new THREE.Group(), lean = new THREE.Group(); lean.add(root); stand.add(lean, ring, P.shadow); root.scale.setScalar(BIG * (a.child ? 0.72 : 1)); scn.add(stand);
+    const p = { stand, lean, root, P, crate, milk, basket, yaw: root.rotation.y, ph: i * 1.7, role: a.role, ring, sit: !!own?.sit, chair }; people.set(a.id, p); return p;
   }
   function drop(id) { const p = people.get(id); if (!p) return; scn.remove(p.stand); p.P.dispose(); people.delete(id); }
   function animOf(a) {
@@ -371,7 +398,7 @@ export function createWorld(stage, scene, looks = {}) {
       p.stand.position.set(a.x, 0, -a.y);
       const on = chosen === a.id, dim = chosen && !on; p.ring.scale.setScalar(on ? 1.45 + 0.12 * Math.sin(performance.now() / 260) : 1); p.ring.material.opacity = dim ? 0.35 : a.source === 'track' ? 0.95 : 0.55; p.ring.material.color.set(on ? '#0213B0' : a.role === 'staff' ? '#2C62F0' : '#F09A2A');
       p.lean.rotation.x = view === 'top' ? -LEAN : 0; p.lean.position.z = view === 'top' ? 0.12 : 0;
-      p.crate.visible = a.carry === 'box'; p.milk.visible = a.carry === 'product';
+      p.crate.visible = a.carry === 'box'; p.milk.visible = a.carry === 'product'; p.basket.visible = a.carry === 'basket';
     }
   }
 

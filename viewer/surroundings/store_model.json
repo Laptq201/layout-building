@@ -1,14 +1,119 @@
 {
- "schema": "surroundings/1", "scenes": ["store_model"], "simulated": true,
- "source": "mô phỏng: cửa hàng chuẩn, không đo từ cửa hàng nào",
- "door": [4.6, 6.55],
- "storage": { "at": 2.2, "door": 2.2, "w": 3.2, "d": 2.4, "note": "mô phỏng: kho kín, không có camera" },
+ "schema": "surroundings/1",
+ "scenes": [
+  "store_model"
+ ],
+ "simulated": true,
+ "source": "mô phỏng: cửa hàng chuẩn, thiết bị theo ảnh công khai của Vinamilk, kích thước và vị trí tự đặt",
+ "door": [
+  4.6,
+  6.55
+ ],
+ "storage": {
+  "at": 2.2,
+  "door": 2.2,
+  "w": 3.2,
+  "d": 2.4,
+  "note": "mô phỏng: kho kín, không có camera"
+ },
  "fixtures": [
-  { "kind": "counter", "x": 6.9, "y": 4.85, "w": 1.9, "d": 0.7, "a": -1.5708 },
-  { "kind": "pickup", "x": 8.72, "y": 5.0, "w": 1.5, "d": 0.4, "a": -1.5708 },
-  { "kind": "freezer", "x": 7.3, "y": 0.5, "w": 1.7, "d": 0.75, "a": 3.1416 },
-  { "kind": "promo", "x": 1.5, "y": 6.35, "w": 0.85, "d": 0.85, "a": 0 },
-  { "kind": "baskets", "x": 3.3, "y": 6.6, "w": 0.55, "d": 0.4, "a": 0 },
-  { "kind": "trolley", "x": 8.55, "y": 1.1, "w": 0.75, "d": 0.5, "a": 1.5708 }
+  {
+   "kind": "counter",
+   "x": 6.9,
+   "y": 4.85,
+   "w": 1.9,
+   "d": 0.7,
+   "a": -1.5708,
+   "tills": 2
+  },
+  {
+   "kind": "pickup",
+   "x": 8.72,
+   "y": 5.0,
+   "w": 1.5,
+   "d": 0.4,
+   "a": -1.5708
+  },
+  {
+   "kind": "freezer",
+   "x": 7.3,
+   "y": 0.5,
+   "w": 1.7,
+   "d": 0.75,
+   "a": 3.1416
+  },
+  {
+   "kind": "gifts",
+   "x": 1.5,
+   "y": 6.35,
+   "w": 0.85,
+   "d": 0.85,
+   "a": 0
+  },
+  {
+   "kind": "baskets",
+   "x": 3.3,
+   "y": 6.6,
+   "w": 0.55,
+   "d": 0.4,
+   "a": 0
+  },
+  {
+   "kind": "trolley",
+   "x": 8.55,
+   "y": 1.1,
+   "w": 0.75,
+   "d": 0.5,
+   "a": 1.5708
+  },
+  {
+   "kind": "barrier",
+   "x": 6.75,
+   "y": 2.75,
+   "w": 2.2,
+   "d": 0.1,
+   "a": 1.5708
+  },
+  {
+   "kind": "divider",
+   "x": -0.02,
+   "y": 3.2,
+   "w": 4.1,
+   "d": 0.1,
+   "a": -1.5708
+  },
+  {
+   "kind": "bar",
+   "x": -1.9,
+   "y": 3.9,
+   "w": 2.2,
+   "d": 0.7,
+   "a": 3.1416
+  },
+  {
+   "kind": "table",
+   "seats": "Bàn ngồi",
+   "x": -2.75,
+   "y": 6.1,
+   "w": 0.7,
+   "d": 0.7,
+   "a": 0
+  },
+  {
+   "kind": "kids",
+   "x": -1.95,
+   "y": 1.3,
+   "w": 1.1,
+   "d": 0.6,
+   "a": 0
+  },
+  {
+   "kind": "books",
+   "x": -3.42,
+   "y": 1.3,
+   "w": 1.4,
+   "d": 0.28,
+   "a": 1.5708
+  }
  ]
 }

@@ -224,7 +224,7 @@ export function createStore(scene, { rules: R0 = DEFAULT_RULES, scripts = DEFAUL
     const staff = all().filter((a) => a.source === 'sim' && a.role === 'staff').map((a) => a.id);
     actors.clear(); events.length = 0; nav.resetReveal(); rnd = mulberry(seed); time = Math.max(0, t); scriptNo = 0; fresh = 0; freshAt = time; restocked = new Map(); contacts = new Map(); stats = new Map(); count = { ...count, c: 0 };
     for (const p of scene.people) {
-      actors.set(p.id, make({ id: p.id, role: roles.get(p.id) || (p.role === 'staff' ? 'staff' : 'customer'), source: 'track', visible: false, state: 'walk' }));
+      actors.set(p.id, make({ id: p.id, role: roles.get(p.id) || (p.role === 'staff' ? 'staff' : 'customer'), job: p.job || null, child: !!p.child, source: 'track', visible: false, state: 'walk' }));
       if (tracksOn) for (let k = 0, n = Math.round(time / STEP); k <= n; k++) { const q = trackAt(p, k * STEP); if (q) { nav.reveal(...q, REVEAL_M); } }
     }
     if (tracksOn && plan) for (const p of scene.people) {      // what the recording showed before this moment, in half seconds
@@ -246,7 +246,7 @@ export function createStore(scene, { rules: R0 = DEFAULT_RULES, scripts = DEFAUL
     step(dt) { for (let left = dt; left > 1e-9; left -= STEP) tick(Math.min(STEP, left)); },
     setRole(id, role) { const a = actors.get(id); if (a?.source !== 'track') return; roles.set(id, role); a.role = role; const s = a.with && actors.get(a.with); if (s) release(s, a, false); },
     setTracks(on) { tracksOn = on; seek(time); },
-    addStaff: () => newStaff(`NV${++count.s}`),
+    addStaff: () => newStaff(`${scene.people.some((p) => /^NV/.test(p.id)) ? 'NA' : 'NV'}${++count.s}`),      // staged staff are NV1, NV2 already
     addCustomer() {
       const id = `KH${++count.c}`, a = make({ id, role: 'customer', source: 'sim', state: 'enter', visits: [], browseTill: 0 }); [a.x, a.y] = nav.nearestFree(...scene.entry) || scene.entry;
       const ids = scene.shelves.map((s) => s.id); for (let k = 0, n = ids.length ? 2 + Math.floor(rnd() * 2) : 0; k < n; k++) a.visits.push(ids[(k + Math.floor(rnd() * ids.length)) % ids.length]);
