@@ -2,7 +2,8 @@
 import './style.css';
 import { createStore, toPolygon } from './engine.js';
 import { CATS, cleanPlan, MAX_SECTIONS, sectionCentre, shelfFrame, SIDES } from './plan.js';
-import { DEFAULT_RULES, DEFAULT_SCRIPTS } from './rules.js';
+import { DEFAULT_RULES, DEFAULT_SCRIPTS, personName } from './rules.js';
+import { drawCases, serviceEpisodes, serviceFigures, serving } from './service.js';
 import { applySurroundings, inStorage, KINDS } from './surroundings.js';
 import { bestCam, drawOverlay } from './overlay.js';
 import { tableAt, analyse } from './insights.js';
@@ -15,15 +16,15 @@ import { MOODS } from './light.js';
 import { createPanel } from './panel.js';
 import { createWorld } from './world.js';
 
-const { clip, motion, looks, plan: PLAN0 } = window.STORE, scene = applySurroundings(window.STORE.scene, window.STORE.surroundings), $ = (id) => document.getElementById(id);
-document.title = `Cửa hàng ${scene.scene.startsWith('store_') ? scene.scene.slice(6) : `mẫu, ${scene.scene.replace('retail_', 'đoạn ')}`}`;
+const { clip, motion, service, looks, plan: PLAN0 } = window.STORE, scene = applySurroundings(window.STORE.scene, window.STORE.surroundings), $ = (id) => document.getElementById(id);
+document.title = scene.staged ? 'Cửa hàng chuẩn, tình huống mẫu' : `Cửa hàng ${scene.scene.startsWith('store_') ? scene.scene.slice(6) : `mẫu, ${scene.scene.replace('retail_', 'đoạn ')}`}`;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const END = Math.max(1, ...scene.people.map((p) => p.start + (p.xy.length - 1) * scene.track_dt));
 const world = createWorld($('stage'), scene, looks);
 let store, mode = 'track', playing = true, speed = 1, rules = structuredClone(DEFAULT_RULES), scripts = loadScripts(), nextSpawn = 0;
 setupIcons(); const AI = !/^ground truth/.test(scene.track_source);
-const shop = scene.scene.startsWith('store_') ? scene.scene.slice(6) : '1'; $('title').textContent = `Cửa hàng ${shop}`; $('subtitle').textContent = `${shop === '1' ? `Đoạn ghi ${scene.scene.replace('retail_', '')}, ` : 'Bản ghi mẫu dùng tạm, '}${mmss(END)}. ${AI ? 'AI nhận người từ camera' : 'Nhãn có sẵn của bộ dữ liệu'}`;
+const shop = scene.staged ? 'chuẩn' : scene.scene.startsWith('store_') ? scene.scene.slice(6) : '1'; $('title').textContent = `Cửa hàng ${shop}`; $('subtitle').textContent = `${shop === '1' ? `Đoạn ghi ${scene.scene.replace('retail_', '')}, ` : scene.staged ? 'Mô phỏng, không phải bản ghi, ' : 'Bản ghi mẫu dùng tạm, '}${mmss(END)}. ${scene.staged ? 'Người diễn theo kịch bản' : AI ? 'AI nhận người từ camera' : 'Nhãn có sẵn của bộ dữ liệu'}`;
 
 /* ---------- what the shelves sell: the file's plan, or the one typed in on this page ---------- */
 const PLAN_KEY = `store-plan-${scene.scene}`;
@@ -48,21 +49,23 @@ function loadScripts() {
 
 let staffIds = '';
 const skip = () => new Set([...store.actors.values()].filter((a) => a.source === 'track' && a.role === 'staff').map((a) => a.id));
-const panel = createPanel({ motion, scene, world, host: $('insight'), kpis: $('kpis'), tip: $('tip'), getPlan: () => plan, getRules: () => rules, getSkip: skip, getTime: () => store.time, seek: (t) => seek(t), openShelf: (id) => openShelf(id) });
-const timeline = createTimeline({ host: $('timeline'), end: END, looks, tip: $('tip'), seek: (t) => seek(t), select: (id) => select(id), name: (id) => `Người ${id}` }); $('tl-key').append(legend((scene.fixtures || []).some((f) => f.seats)));
+const panel = createPanel({ service: service && serviceFigures(service.events), motion, scene, world, host: $('insight'), kpis: $('kpis'), tip: $('tip'), getPlan: () => plan, getRules: () => rules, getSkip: skip, getTime: () => store.time, seek: (t) => seek(t), openShelf: (id) => openShelf(id) });
+const timeline = createTimeline({ host: $('timeline'), end: END, looks, tip: $('tip'), seek: (t) => seek(t), select: (id) => select(id), name: personName, staged: scene.staged }); $('tl-key').append(legend((scene.fixtures || []).some((f) => f.seats), !!service));
 /* ---------- what people do together, and the words that go with it ---------- */
 const till = (scene.fixtures || []).find((f) => f.kind === 'counter'), isStaff = (id) => store.actors.get(id)?.role === 'staff';
 let eps = [], lines = [], pairs = [], S = null;
 const posAt = (id, t) => { const p = scene.people.find((q) => q.id === id); return p?.xy[Math.round((t - p.start) / scene.track_dt)] || null; };
 function readScene() {                             // after anything that changes shelves or roles
-  panel.refresh(true); S = panel.sample; eps = episodes(S); lines = converse(eps, { roleOf: (id) => (isStaff(id) ? 'staff' : 'customer'), reg: till && [till.x, till.y], posAt });
+  panel.refresh(true); S = panel.sample; eps = service ? serviceEpisodes(service.events, posAt) : episodes(S); lines = scene.staged ? scene.staged.lines : converse(eps, { roleOf: (id) => (isStaff(id) ? 'staff' : 'customer'), reg: till && [till.x, till.y], posAt });
   pairs = eps.filter((e) => e.ids.length > 1 && (e.kind === 'counter' || e.kind === 'walk' || e.b - e.a >= (e.kind === 'seat' ? 60 : 8)));
   timeline.draw(analyse(S).people, eps, isStaff); timeline.choose(sel); if (mode === 'track') drawMoments();
 }
 /** Status, pose, facing and words of the recorded people, from the episodes at this moment. Their positions are never touched. */
+let markCase = null;
 function animate() {
+  if (markCase) { if (!$('cases').hidden) markCase(store.time); timeline.follow([...store.actors.values()].filter((a) => a.visible && a.role !== 'staff').map((a) => a.id)); }
   for (const a of store.actors.values()) {
-    if (a.source !== 'track' || !a.visible) continue; const t = store.time, d = doing(a.id, { v: a.speed }, eps, t); a.now = d; a.faceTo = null; a.pose = 'idle'; if (a.speed > 0.35) { a.pose = 'walk'; }
+    if (a.source !== 'track' || !a.visible) continue; const t = store.time, d = (service && serving(a.id, service.events, t, personName)) || doing(a.id, { v: a.speed }, eps, t); a.now = d; a.faceTo = null; a.pose = 'idle'; if (a.speed > 0.35) { a.pose = 'walk'; }
     const l = lines.find((q) => q.who === a.id && t >= q.a && t < q.b), heard = lines.find((q) => q.to === a.id && t >= q.a && t < q.b), mate = l ? l.to : heard ? heard.who : null, m = mate && store.actors.get(mate), look = (x, y) => { a.faceTo = Math.atan2(y - a.y, x - a.x); };
     a.say = l && $('talk').checked ? { text: l.text, until: l.b, demo: true } : null; if (a.speed > 0.35) continue;
     const near = scene.shelves.map((s) => toPolygon(a.x, a.y, s.polygon)).sort((p, q) => p.d - q.d)[0];
@@ -91,7 +94,7 @@ let viewTop = true, split = clip ? 'both' : 'map', cam = 'all', sel = null, foll
 const setView = (v) => { viewTop = v === 'top'; world.setView(v); if ($('street').checked) world.zoomTo(0.36); press('view', v); };
 const layout = () => { $('app').dataset.split = mode === 'track' && clip ? split : 'map'; $('app').dataset.mode = mode; };
 seg('mode', 'track', (m) => start(m)); seg('view', 'top', setView); seg('speed', 1, (v) => { speed = Number(v); }); seg('split-mode', split, (v) => { split = v; layout(); });
-seg('tab', 'insight', (v) => { for (const k of ['insight', 'log', 'goods', 'setup']) $(k).hidden = k !== v; if (v === 'goods') drawStats(true); });
+seg('tab', 'insight', (v) => { for (const k of ['cases', 'insight', 'log', 'goods', 'setup']) $(k).hidden = k !== v; if (v === 'goods') drawStats(true); });
 const tab = (v) => $('tab').querySelector(`[data-v=${v}]`).click();
 $('street').onchange = () => { const on = $('street').checked; world.setStreet(on); world.zoomTo(on ? 0.36 : 1); $('stage').classList.toggle('outside', on); $('k-street').hidden = !on; };
 $('talk').onchange = () => { $('k-talk').hidden = !$('talk').checked || mode !== 'track'; }; $('goods-tags').onchange = () => $('labels').classList.toggle('no-goods', !$('goods-tags').checked);
@@ -117,7 +120,7 @@ function select(id) {
 let whoBits = null;
 function drawWho() {
   const box = $('who'); box.hidden = !sel; whoBits = null; if (!sel) return; const p = analyse(S).people.find((x) => x.id === sel), head = el('div', 'who-head'), t = el('div'), st = el('small'), x = el('button', 'btn square'); x.append(icon('x')); x.setAttribute('aria-label', 'Bỏ chọn'); x.onclick = () => select(null);
-  t.append(el('b', '', isStaff(sel) ? `Nhân viên ${sel}` : `Người ${sel}`), st); head.append(chip(sel, looks?.[sel], `big ${isStaff(sel) ? 'staff' : ''}`), t, x);
+  t.append(el('b', '', isStaff(sel) && !scene.staged ? `Nhân viên ${sel}` : personName(sel)), st); head.append(chip(sel.replace(/^(NV|K)/, ''), looks?.[sel], `big ${isStaff(sel) ? 'staff' : ''}`), t, x);
   const nums = el('dl'); for (const [k, v] of [['Có mặt', mmss(p?.seen || 0)], ['Xem kệ', mmss(p?.shelf || 0)], ['Ở quầy', mmss(p?.counter || 0)], ['Đã đi', `${Math.round(p?.m || 0)} m`]]) { const d = el('div'); d.append(el('dd', '', v), el('dt', '', k)); nums.append(d); }
   const act = el('div', 'who-act'), f = el('button', 'btn'), r = el('button', 'btn'); f.append(icon('camera'), el('span', '', 'Bám theo')); f.setAttribute('aria-pressed', String(follow)); f.onclick = () => { follow = !follow; dragged = false; f.setAttribute('aria-pressed', String(follow)); if (!follow) { setCam(cam); setView(viewTop ? 'top' : 'tilt'); } };
   r.append(icon('users'), el('span', '', isStaff(sel) ? 'Đổi lại thành khách' : 'Đánh dấu là nhân viên')); r.onclick = () => { store.setRole(sel, isStaff(sel) ? 'customer' : 'staff'); panel.stale(); readScene(); drawWho(); }; act.append(f, r);
@@ -166,7 +169,7 @@ $('clip').querySelector('.clip-hold').onclick = (e) => {   // a marker in the pi
 };
 /* ---------- made-up people of the service mode ---------- */
 const STATE = { idle: 'Đứng chờ', greet: 'Đang chào khách', approach: 'Đang tới chỗ khách', consult: 'Đang tư vấn', fetch: 'Đi lấy hàng', restock: 'Đang xếp hàng lên kệ', return: 'Về vị trí', enter: 'Vừa vào', walk: 'Đang đi', browse: 'Đang xem kệ', talk: 'Đang được tư vấn', leave: 'Đang ra về' };
-const nameOf = (a) => (a.source === 'track' ? (a.role === 'staff' ? `NV thật ${a.id}` : `Người ${a.id}`) : a.role === 'staff' ? `NV ảo ${a.id.slice(2)}` : `Khách ${a.id.slice(2)}`);
+const nameOf = (a) => (a.source === 'track' ? (a.role === 'staff' && !scene.staged ? `NV thật ${a.id}` : personName(a.id)) : a.role === 'staff' ? `NV ảo ${a.id.slice(2)}` : `Khách ${a.id.slice(2)}`);
 const colorOf = (a) => (a.role === 'staff' ? 'var(--staff)' : 'var(--cust)');
 const rows = new Map();
 function drawPeople() {
@@ -190,13 +193,13 @@ function drawPeople() {
 /* ---------- log ---------- */
 const HOT = new Set(['consult_start', 'missed', 'observed_contact', 'customer_in']);
 let logSeen = null, kind = 'all', cards = [];
-const ICON = { counter: 'card', together: 'chat', walk: 'walk', shelf: 'search', till: 'card', seat: 'chat', sit: 'users' };
+const ICON = { counter: 'card', together: 'chat', walk: 'walk', shelf: 'search', till: 'card', seat: 'chat', sit: 'users', s_greet: 'chat', s_not_greeted: 'users', s_consult: 'chat', s_unserved: 'search', s_escort: 'walk', s_fetch: 'walk', s_restock: 'search', s_checkout: 'card', s_till_unattended: 'card', s_queue: 'users' };
 /** What happened in the video, moment by moment: a press goes there and picks the first person of the pair. */
 function drawMoments() {
-  const list = eps.filter((e) => (kind === 'all' ? pairs.includes(e) || (e.kind === 'shelf' && e.b - e.a >= 30) : e.kind === kind)), top = el('div', 'chips'), box = el('div', 'mos'); cards = [];
-  for (const [k, t] of [['all', 'Nổi bật'], ['counter', 'Ở quầy'], ['together', 'Đứng cạnh nhau'], ['walk', 'Đi cùng'], ['seat', 'Ngồi cùng bàn'], ['shelf', 'Xem kệ']].filter(([k]) => k === 'all' || eps.some((e) => e.kind === k))) { const b = el('button', '', t); b.setAttribute('aria-pressed', String(kind === k)); b.onclick = () => { kind = k; drawMoments(); }; top.append(b); }
-  for (const e of list) { const b = el('button', 'mo'), w = el('span', 'mo-who'), t = el('span', 'mo-t'); for (const i of e.ids) w.append(chip(i, looks?.[i], isStaff(i) ? 'staff' : '')); t.append(el('b', '', EPISODES[e.kind]), el('small', '', `${Math.round(e.b - e.a)} giây${e.cat && e.cat !== 'other' ? `, khu ${CATS[e.cat].name.toLowerCase()}` : ''}`)); const i = el('span', `mo-i k-${e.kind}`); i.append(icon(ICON[e.kind])); b.append(el('time', '', mmss(e.a)), i, t, w); b.onclick = () => { seek(e.a + 0.5); if (sel !== e.ids[0]) select(e.ids[0]); playing = true; }; box.append(b); cards.push([e, b]); }
-  if (!list.length) box.append(el('p', 'note', 'Không có lần nào.')); $('log').replaceChildren(top, el('p', 'note', 'Suy ra từ vị trí người trong video. Đứng cạnh nhau chưa chắc là đang nói chuyện.'), box);
+  const list = eps.filter((e) => (kind === 'all' ? service || pairs.includes(e) || (e.kind === 'shelf' && e.b - e.a >= 30) : e.kind === kind)), top = el('div', 'chips'), box = el('div', 'mos'); cards = [];
+  for (const [k, t] of [['all', 'Nổi bật'], ['counter', 'Ở quầy'], ['together', 'Đứng cạnh nhau'], ['walk', 'Đi cùng'], ['seat', 'Ngồi cùng bàn'], ['shelf', 'Xem kệ'], ...(service ? Object.entries(EPISODES).filter(([k]) => k.startsWith('s_')) : [])].filter(([k]) => k === 'all' || eps.some((e) => e.kind === k))) { const b = el('button', '', t); b.setAttribute('aria-pressed', String(kind === k)); b.onclick = () => { kind = k; drawMoments(); }; top.append(b); }
+  for (const e of list) { const b = el('button', 'mo'), w = el('span', 'mo-who'), t = el('span', 'mo-t'); for (const i of e.ids) w.append(chip(i.replace(/^(NV|K)/, ''), looks?.[i], isStaff(i) ? 'staff' : '')); t.append(el('b', '', EPISODES[e.kind]), el('small', '', `${Math.round(e.b - e.a)} giây${e.cat && e.cat !== 'other' ? `, khu ${CATS[e.cat].name.toLowerCase()}` : ''}`)); const i = el('span', `mo-i k-${e.kind}`); i.append(icon(ICON[e.kind])); b.append(el('time', '', mmss(e.a)), i, t, w); b.onclick = () => { seek(e.a + 0.5); if (sel !== e.ids[0]) select(e.ids[0]); playing = true; }; box.append(b); cards.push([e, b]); }
+  if (!list.length) box.append(el('p', 'note', 'Không có lần nào.')); $('log').replaceChildren(top, el('p', 'note', service ? 'Bộ nhận tương tác suy ra từ vị trí và vai trò. Đứng cạnh nhau chưa chắc là đang nói chuyện.' : 'Suy ra từ vị trí người trong video. Đứng cạnh nhau chưa chắc là đang nói chuyện.'), box);
 }
 function drawLog() {
   if (mode === 'track') { for (const [e, b] of cards) b.classList.toggle('on', store.time >= e.a && store.time < e.b); return; }
@@ -278,7 +281,7 @@ for (const s of scripts) {
 
 /* ---------- labels over the floor ---------- */
 const tags = new Map(), host = $('labels');
-const places = [[scene.entry, 'Cửa vào, giả định'], [scene.storage?.centre || scene.stock, scene.storage ? 'Kho, mô phỏng' : 'Kho, giả định'], ...(scene.zone_x || []).map((z) => [z.polygon[0], `Vật chưa rõ ${z.id}`]),
+const places = [[scene.entry, scene.staged ? 'Cửa vào' : 'Cửa vào, giả định'], [scene.storage?.centre || scene.stock, scene.storage ? 'Kho, mô phỏng' : 'Kho, giả định'], ...(scene.zone_x || []).map((z) => [z.polygon[0], `Vật chưa rõ ${z.id}`]),
 ].map(([p, t]) => { const n = el('div', 'tag place', t); host.append(n); return [p, n]; });
 let shelfTags = [];
 function makeShelfTags() {                         // one name per section, on the section
@@ -288,7 +291,7 @@ function makeShelfTags() {                         // one name per section, on t
   });
 }
 const showCover = () => { const on = $('cover').checked; world.setCoverage(on); for (const n of document.querySelectorAll('.legend .cov')) n.hidden = !on; }; $('cover').onchange = showCover; showCover();
-const fixTags = (scene.fixtures || []).map((f) => { const n = el('div', `tag fix${f.kind === 'counter' ? ' main' : ''}`, f.seats || `${KINDS[f.kind]}${f.assumed ? ', giả định' : ''}`); n.title = f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
+const fixTags = (scene.fixtures || []).map((f) => { const n = el('div', `tag fix${f.kind === 'counter' ? ' main' : ''}`, f.seats || `${KINDS[f.kind]}${f.assumed ? ', giả định' : ''}`); n.title = scene.staged ? 'Mô phỏng' : f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
 const place = (n, [x, y], dy) => { n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`; };
 function drawLabels() {
   host.classList.toggle('far', world.far); host.classList.toggle('close', world.zoom > 1.35); host.classList.toggle('tight', !viewTop && $('stage').clientWidth < 600);   // names would pile up: only speech stays
@@ -372,3 +375,6 @@ function openShelf(id) {
 }
 window.__store = { select, setCam, get eps() { return eps; }, get lines() { return lines; }, play(v) { playing = v; }, panel, scene, world, get store() { return store; }, seek };
 requestAnimationFrame(frame);
+if (scene.staged && service) {                     // the model store: the list of situations comes first
+  markCase = drawCases($('cases'), scene, service, { seek: (t) => { seek(t); playing = true; }, mmss, name: personName }); $('tab').querySelector('[data-v=cases]').hidden = false; tab('cases'); $('k-talk').lastChild.textContent = 'Lời thoại theo kịch bản'; $('mode').querySelector('[data-v=track]').lastChild.textContent = 'Tình huống mẫu'; $('btn-tour').hidden = true; $('app').classList.add('staged');
+}

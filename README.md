@@ -34,6 +34,12 @@ People tracking against the labels of MMPTrack (4 cameras, 7 people, 5 frames a 
 Code and settings were frozen before these recordings were scored. Both are
 staged with a fixed group of actors: no real store with people coming and going has been tested yet.
 
+## Staff and customers
+
+`viewer/dist/store_model.html` is a made-up store with the equipment a Vinamilk store needs and 13 staged service situations (greeting, advice, waiting,
+payment, queue, unattended till, two traps). `camera2d.interactions` finds them from positions and roles, and is scored against the script.
+Roles are given: a staff / customer classifier needs images from the store itself. See [docs/staff-customer.md](docs/staff-customer.md).
+
 ## What is real and what is not
 
 - Measured: shelf positions, store boundary, the paths of the people.

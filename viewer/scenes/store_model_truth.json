@@ -1,0 +1,351 @@
+{
+ "schema": "interactions_truth/1",
+ "scene": "store_model",
+ "events": [
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K1"
+   ],
+   "a": 2,
+   "b": 6.4
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K1"
+   ],
+   "a": 29.4,
+   "b": 40
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K2"
+   ],
+   "a": 51.6,
+   "b": 66.6
+  },
+  {
+   "kind": "unserved",
+   "staff": null,
+   "customers": [
+    "K2"
+   ],
+   "a": 60.2,
+   "b": 90.6
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 90.6,
+   "b": 99.6
+  },
+  {
+   "kind": "escort",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 102.6,
+   "b": 108
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 108,
+   "b": 117
+  },
+  {
+   "kind": "fetch",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 120,
+   "b": 143.6
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 143.6,
+   "b": 149.6
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K2"
+   ],
+   "a": 155.8,
+   "b": 164.4
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K3"
+   ],
+   "a": 176.2,
+   "b": 191.2
+  },
+  {
+   "kind": "unserved",
+   "staff": null,
+   "customers": [
+    "K3"
+   ],
+   "a": 181.6,
+   "b": 208.6
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K4"
+   ],
+   "a": 222.4,
+   "b": 237.4
+  },
+  {
+   "kind": "restock",
+   "staff": "NV2",
+   "customers": [],
+   "a": 222.4,
+   "b": 285.8
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K4"
+   ],
+   "a": 233.8,
+   "b": 242.8
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K4"
+   ],
+   "a": 248.2,
+   "b": 256.8
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K5"
+   ],
+   "a": 262.6,
+   "b": 277.6
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K6"
+   ],
+   "a": 302,
+   "b": 306.4
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K7"
+   ],
+   "a": 333,
+   "b": 338.4
+  },
+  {
+   "kind": "group",
+   "staff": null,
+   "customers": [
+    "K7",
+    "K8"
+   ],
+   "a": 333,
+   "b": 382
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K8"
+   ],
+   "a": 334,
+   "b": 338.4
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K7",
+    "K8"
+   ],
+   "a": 355.2,
+   "b": 364.2
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K7"
+   ],
+   "a": 370.2,
+   "b": 378.2
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K8"
+   ],
+   "a": 370.2,
+   "b": 378.2
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K9"
+   ],
+   "a": 385,
+   "b": 392
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K10"
+   ],
+   "a": 392,
+   "b": 399
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K9"
+   ],
+   "a": 397,
+   "b": 423
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K11"
+   ],
+   "a": 399,
+   "b": 406
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K12"
+   ],
+   "a": 406,
+   "b": 413
+  },
+  {
+   "kind": "queue",
+   "staff": null,
+   "customers": [
+    "K9",
+    "K10",
+    "K11",
+    "K12"
+   ],
+   "a": 411,
+   "b": 430.8
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K10"
+   ],
+   "a": 425.8,
+   "b": 430.8
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K11"
+   ],
+   "a": 433.6,
+   "b": 438.6
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K12"
+   ],
+   "a": 441.4,
+   "b": 446.4
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K13"
+   ],
+   "a": 456.4,
+   "b": 459.4
+  },
+  {
+   "kind": "till_unattended",
+   "staff": null,
+   "customers": [
+    "K13"
+   ],
+   "a": 462,
+   "b": 475.8
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV2",
+   "customers": [
+    "K13"
+   ],
+   "a": 475.8,
+   "b": 484.8
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K14"
+   ],
+   "a": 495.8,
+   "b": 498.8
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K14"
+   ],
+   "a": 501.4,
+   "b": 514.6
+  }
+ ]
+}

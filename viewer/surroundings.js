@@ -2,7 +2,7 @@
 // them. Pure functions: scene in, scene out.
 import { toPolygon } from './engine.js';
 
-export const KINDS = { counter: 'Quầy thu ngân', table: 'Bàn', desk: 'Bàn', crates: 'Thùng hàng', rail: 'Giá treo', cart: 'Xe đẩy' };
+export const KINDS = { counter: 'Quầy thu ngân', table: 'Bàn', desk: 'Bàn', crates: 'Thùng hàng', rail: 'Giá treo', cart: 'Xe đẩy', freezer: 'Tủ kem', pickup: 'Kệ đơn đặt trước', promo: 'Bàn dùng thử', baskets: 'Giỏ xách', trolley: 'Xe đẩy hàng' };
 export const rectOf = (f, m = 0) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = i * (f.w / 2 + m), v = j * (f.d / 2 + m), c = Math.cos(f.a), s = Math.sin(f.a); return [f.x + u * c - v * s, f.y + u * s + v * c]; });
 const inside = (x, y, poly) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [c, d] = poly[j]; if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) r = !r; } return r; };
 
@@ -12,7 +12,7 @@ export function applySurroundings(scene, sur) {
   const named = sur.zone_x?.[scene.scene] || [], fixtures = [...sur.fixtures, ...named.filter(Boolean)].map((f, i) => ({ ...f, id: `F${i + 1}`, polygon: rectOf(f) })), G = scene.grid;
   const rows = G.rows.map((r, iy) => [...r].map((ch, ix) => { const x = G.x0 + (ix + 0.5) * G.cell, y = G.y0 + (iy + 0.5) * G.cell; return ch !== '#' && fixtures.some((f) => inside(x, y, f.polygon)) ? '#' : ch; }).join(''));
   const out = { ...scene, grid: { ...G, rows }, fixtures, zone_x: (scene.zone_x || []).filter((_, i) => named[i] === undefined) };
-  return addStorage({ ...out, entry: guessDoor(out) || scene.entry }, sur.storage);
+  return addStorage({ ...out, entry: sur.door || guessDoor(out) || scene.entry }, sur.storage);
 }
 
 /** A closed stock room outside the +x wall, made up: no camera, no recorded person, only simulated staff walk in and out.

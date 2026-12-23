@@ -15,6 +15,8 @@ Cameras must be calibrated. World coordinates are metres with the floor at z = 0
 Checks: `people_track --gt` (IDF1, switches), `people_count` (right number of people), `people_motion` (moves when the person does),
 `verify_overlay` and `mmp_clip` (the map drawn back into every camera), `evaluate_map` (map against labels).
 
+Staff and customers: `interactions --scene scene.json [--truth truth.json] --out events.json` (needs `zones` and roles, see `docs/staff-customer.md`).
+
 Optional: `checkout` finds counters by the cash register on top; `track_refine` drops obstacles people walk through; `entrances`, `zones`,
 `heatmap` and `demo_html` add behaviour layers.
 

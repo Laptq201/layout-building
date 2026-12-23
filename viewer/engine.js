@@ -2,7 +2,7 @@
 // never moves them and never puts words in their mouth) or from the simulation (the engine walks them).
 import { Nav, pathLength } from './nav.js';
 import { CATS, cleanPlan, sectionAt } from './plan.js';
-import { DEFAULT_RULES, DEFAULT_SCRIPTS, GREETINGS } from './rules.js';
+import { DEFAULT_RULES, DEFAULT_SCRIPTS, GREETINGS, personName } from './rules.js';
 
 const STEP = 0.1, REVEAL_M = 0.45, APART_M = 0.5, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const SERVABLE = new Set(['idle', 'return', 'restock', 'fetch']), INTERRUPTIBLE = new Set(['idle', 'return', 'restock']);
@@ -25,7 +25,7 @@ export function createStore(scene, { rules: R0 = DEFAULT_RULES, scripts = DEFAUL
   const rules = structuredClone(R0), nav = new Nav(scene.grid), actors = new Map(), events = [];
   let rnd, time = 0, tracksOn = true, count, scriptNo, restocked, contacts, fresh, freshAt;
   const roles = new Map(), pick = (a) => a[Math.floor(rnd() * a.length)], all = () => [...actors.values()];
-  const name = (a) => (a.source === 'track' ? `Người ${a.id}` : a.role === 'staff' ? `NV ảo ${a.id.slice(2)}` : `Khách ${a.id.slice(2)}`);
+  const name = (a) => (a.source === 'track' ? personName(a.id) : a.role === 'staff' ? `NV ảo ${a.id.slice(2)}` : `Khách ${a.id.slice(2)}`);
   const log = (type, text, o = {}) => { events.push({ t: Math.round(time * 100) / 100, type, ...o, text }); if (events.length > 400) events.splice(0, events.length - 400); };
   const setState = (a, s) => { if (a.state !== s) { a.state = s; a.sinceState = time; } };
   const face = (a, x, y) => { if (Math.hypot(x - a.x, y - a.y) > 0.02) a.heading = Math.atan2(y - a.y, x - a.x); };
@@ -224,7 +224,7 @@ export function createStore(scene, { rules: R0 = DEFAULT_RULES, scripts = DEFAUL
     const staff = all().filter((a) => a.source === 'sim' && a.role === 'staff').map((a) => a.id);
     actors.clear(); events.length = 0; nav.resetReveal(); rnd = mulberry(seed); time = Math.max(0, t); scriptNo = 0; fresh = 0; freshAt = time; restocked = new Map(); contacts = new Map(); stats = new Map(); count = { ...count, c: 0 };
     for (const p of scene.people) {
-      actors.set(p.id, make({ id: p.id, role: roles.get(p.id) || 'customer', source: 'track', visible: false, state: 'walk' }));
+      actors.set(p.id, make({ id: p.id, role: roles.get(p.id) || (p.role === 'staff' ? 'staff' : 'customer'), source: 'track', visible: false, state: 'walk' }));
       if (tracksOn) for (let k = 0, n = Math.round(time / STEP); k <= n; k++) { const q = trackAt(p, k * STEP); if (q) { nav.reveal(...q, REVEAL_M); } }
     }
     if (tracksOn && plan) for (const p of scene.people) {      // what the recording showed before this moment, in half seconds

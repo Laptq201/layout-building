@@ -1,0 +1,678 @@
+{
+ "schema": "interactions/1",
+ "scene": "store_model",
+ "noise_m": 0.0,
+ "rules": {
+  "bridge_s": 1.0,
+  "smooth_s": 1.0,
+  "speed_half_s": 0.5,
+  "slow_mps": 0.35,
+  "gap_s": 1.5,
+  "hyst_m": 0.25,
+  "door_m": 0.6,
+  "greet_m": 2.5,
+  "greet_for_s": 1.5,
+  "greet_within_s": 15.0,
+  "greet_door_m": 3.0,
+  "pair_m": 1.5,
+  "consult_s": 5.0,
+  "consult_prior_s": 8.0,
+  "consult_prior_m": 0.8,
+  "consult_shelf_m": 1.2,
+  "consult_merge_m": 1.5,
+  "shelf_m": 1.0,
+  "unserved_s": 20.0,
+  "checkout_s": 5.0,
+  "unattended_s": 6.0,
+  "queue_n": 3,
+  "queue_s": 5.0,
+  "fetch_prior_s": 2.0,
+  "fetch_s": 120.0,
+  "restock_s": 8.0,
+  "escort_m": 1.8,
+  "escort_mps": 0.45,
+  "escort_deg": 50.0,
+  "escort_s": 2.5,
+  "escort_then_s": 2.0,
+  "group_entry_s": 6.0,
+  "group_m": 2.0,
+  "group_frac": 0.6,
+  "group_min_s": 20.0
+ },
+ "events": [
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K1"
+   ],
+   "a": 2.0,
+   "b": 8.4,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K1"
+   ],
+   "a": 29.4,
+   "b": 39.8,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K2"
+   ],
+   "a": 51.6,
+   "b": 66.6,
+   "confidence": "high",
+   "where": "door",
+   "info": {}
+  },
+  {
+   "kind": "unserved",
+   "staff": null,
+   "customers": [
+    "K2"
+   ],
+   "a": 60.0,
+   "b": 90.0,
+   "confidence": "high",
+   "where": "S01",
+   "info": {
+    "served_after": true
+   }
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 90.6,
+   "b": 102.4,
+   "confidence": "high",
+   "where": "S01",
+   "info": {
+    "initiator": "staff"
+   }
+  },
+  {
+   "kind": "fetch",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 102.4,
+   "b": 141.6,
+   "confidence": "high",
+   "where": "stock",
+   "info": {}
+  },
+  {
+   "kind": "escort",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 103.2,
+   "b": 106.6,
+   "confidence": "high",
+   "where": null,
+   "info": {}
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 107.8,
+   "b": 119.8,
+   "confidence": "high",
+   "where": "S00",
+   "info": {
+    "initiator": "staff"
+   }
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K2"
+   ],
+   "a": 143.6,
+   "b": 149.4,
+   "confidence": "high",
+   "where": "S00",
+   "info": {
+    "initiator": "staff"
+   }
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K2"
+   ],
+   "a": 155.8,
+   "b": 164.2,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K3"
+   ],
+   "a": 176.2,
+   "b": 191.2,
+   "confidence": "high",
+   "where": "door",
+   "info": {}
+  },
+  {
+   "kind": "unserved",
+   "staff": null,
+   "customers": [
+    "K3"
+   ],
+   "a": 181.6,
+   "b": 208.4,
+   "confidence": "high",
+   "where": "S03",
+   "info": {
+    "served_after": false
+   }
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K4"
+   ],
+   "a": 222.4,
+   "b": 237.4,
+   "confidence": "high",
+   "where": "door",
+   "info": {}
+  },
+  {
+   "kind": "restock",
+   "staff": "NV2",
+   "customers": [],
+   "a": 222.4,
+   "b": 295.8,
+   "confidence": "high",
+   "where": "S02",
+   "info": {}
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K4"
+   ],
+   "a": 233.8,
+   "b": 242.6,
+   "confidence": "low",
+   "where": "S02",
+   "info": {
+    "initiator": "customer"
+   }
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K4"
+   ],
+   "a": 248.0,
+   "b": 256.6,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "not_greeted",
+   "staff": null,
+   "customers": [
+    "K5"
+   ],
+   "a": 262.6,
+   "b": 277.6,
+   "confidence": "high",
+   "where": "door",
+   "info": {}
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K5"
+   ],
+   "a": 273.8,
+   "b": 285.6,
+   "confidence": "low",
+   "where": "S02",
+   "info": {
+    "initiator": "customer"
+   }
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K6"
+   ],
+   "a": 302.0,
+   "b": 309.4,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K7"
+   ],
+   "a": 333.0,
+   "b": 339.8,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "group",
+   "staff": null,
+   "customers": [
+    "K7",
+    "K8"
+   ],
+   "a": 333.0,
+   "b": 382.0,
+   "confidence": "high",
+   "where": null,
+   "info": {}
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K8"
+   ],
+   "a": 334.0,
+   "b": 340.8,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "consult",
+   "staff": "NV2",
+   "customers": [
+    "K7",
+    "K8"
+   ],
+   "a": 355.2,
+   "b": 364.0,
+   "confidence": "high",
+   "where": "S00",
+   "info": {
+    "initiator": "staff"
+   }
+  },
+  {
+   "kind": "escort",
+   "staff": "NV2",
+   "customers": [
+    "K7"
+   ],
+   "a": 364.2,
+   "b": 368.6,
+   "confidence": "low",
+   "where": null,
+   "info": {}
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K7"
+   ],
+   "a": 370.0,
+   "b": 378.0,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K8"
+   ],
+   "a": 370.0,
+   "b": 378.8,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K9"
+   ],
+   "a": 385.0,
+   "b": 400.0,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K9"
+   ],
+   "a": 387.6,
+   "b": 422.8,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K10"
+   ],
+   "a": 392.0,
+   "b": 407.0,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K11"
+   ],
+   "a": 399.0,
+   "b": 402.4,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "queue",
+   "staff": null,
+   "customers": [
+    "K10",
+    "K11",
+    "K12",
+    "K9"
+   ],
+   "a": 402.0,
+   "b": 431.6,
+   "confidence": "high",
+   "where": "queue",
+   "info": {
+    "max": 4
+   }
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K12"
+   ],
+   "a": 406.0,
+   "b": 409.4,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K10"
+   ],
+   "a": 425.6,
+   "b": 430.6,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K11"
+   ],
+   "a": 433.4,
+   "b": 438.4,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K12"
+   ],
+   "a": 441.2,
+   "b": 446.2,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K13"
+   ],
+   "a": 456.4,
+   "b": 471.4,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "till_unattended",
+   "staff": null,
+   "customers": [
+    "K13"
+   ],
+   "a": 462.0,
+   "b": 474.6,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV2",
+   "customers": [
+    "K13"
+   ],
+   "a": 474.6,
+   "b": 484.6,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  },
+  {
+   "kind": "greet",
+   "staff": "NV2",
+   "customers": [
+    "K14"
+   ],
+   "a": 495.8,
+   "b": 510.8,
+   "confidence": "high",
+   "where": "door",
+   "info": {
+    "after_s": 0.0
+   }
+  },
+  {
+   "kind": "checkout",
+   "staff": "NV1",
+   "customers": [
+    "K14"
+   ],
+   "a": 501.4,
+   "b": 514.4,
+   "confidence": "high",
+   "where": "till_customer",
+   "info": {}
+  }
+ ],
+ "score": {
+  "per_kind": {
+   "checkout": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "consult": {
+    "tp": 5,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.8333333333333334,
+    "recall": 1.0
+   },
+   "escort": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.5,
+    "recall": 1.0
+   },
+   "fetch": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "greet": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "group": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "not_greeted": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "queue": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "restock": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "till_unattended": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "unserved": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   }
+  },
+  "precision": 0.95,
+  "recall": 1.0,
+  "f1": 0.9743589743589743,
+  "missed": [],
+  "extra": [
+   {
+    "kind": "consult",
+    "staff": "NV2",
+    "customers": [
+     "K5"
+    ],
+    "a": 273.8,
+    "b": 285.6,
+    "confidence": "low",
+    "where": "S02",
+    "info": {
+     "initiator": "customer"
+    }
+   },
+   {
+    "kind": "escort",
+    "staff": "NV2",
+    "customers": [
+     "K7"
+    ],
+    "a": 364.2,
+    "b": 368.6,
+    "confidence": "low",
+    "where": null,
+    "info": {}
+   }
+  ]
+ }
+}

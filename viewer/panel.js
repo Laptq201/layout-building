@@ -7,7 +7,7 @@ const NS = 'http://www.w3.org/2000/svg', svg = (tag, at) => { const n = document
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, vi = (v, d = 1) => v.toFixed(d).replace('.', ','), pct = (v) => `${Math.round(v * 100)}%`;
 const dur = (s) => (s < 60 ? `${Math.round(s)} giây` : `${Math.floor(s / 60)} phút${Math.round(s % 60) ? ` ${Math.round(s % 60)}` : ''}`);
 
-export function createPanel({ motion, scene, world, host, kpis, tip, getPlan, getRules, getSkip, getTime, seek, openShelf }) {
+export function createPanel({ motion, scene, world, host, kpis, tip, service, getPlan, getRules, getSkip, getTime, seek, openShelf }) {
   let S, A, range = 'all', layer = 'none', only = null, dirty = true, drawnAt = -1, cursor = null, mode = 'track';
   const B = scene.boundary, xs = B.map((p) => p[0]), ys = B.map((p) => p[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], cv = document.createElement('canvas');
   const span = () => ({ t0: 0, t1: range === 'all' ? S.end : Math.min(S.end, getTime()), skip: getSkip() });
@@ -16,7 +16,7 @@ export function createPanel({ motion, scene, world, host, kpis, tip, getPlan, ge
   const card = (title, sub, ...kids) => { const c = el('section', 'an-card'); c.append(el('h3', '', title)); if (sub) c.append(el('p', 'an-sub', sub)); c.append(...kids); return c; };
 
   function drawKpis() {
-    const top = A.sections[0], seat = A.seats[0], data = S.tables ? [
+    const top = A.sections[0], seat = A.seats[0], data = service ? service : S.tables ? [
       ['Có mặt trung bình', `${vi(A.avgPresent)} người`, `đông nhất ${A.peak.n}, lúc ${mmss(A.peak.t)}`],
       ['Thời gian ở bàn', A.total ? pct(A.use.table / A.total) : '0%', 'cộng của mọi người'],
       ['Bàn dùng nhiều nhất', seat ? seat.name : 'Chưa có', seat ? `${dur(seat.s)}, ${seat.who} mã người` : ''],
@@ -72,7 +72,7 @@ export function createPanel({ motion, scene, world, host, kpis, tip, getPlan, ge
     for (const [k, t] of [['all', 'Cả đoạn ghi'], ['now', 'Tới lúc này']]) { const b = el('button', '', t); b.setAttribute('aria-pressed', String(range === k)); b.onclick = () => { range = k; dirty = true; refresh(true); }; seg.append(b); }
     csv.onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([toCsv(A, (c) => CATS[c].name)], { type: 'text/csv' })); a.download = `${scene.scene}_phan_tich.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
     head.append(seg, csv); const y = host.scrollTop;
-    host.replaceChildren(head, presence(), use(), ...[tables()].filter(Boolean), shelves(), ...[match()].filter(Boolean), el('p', 'note', 'Chỉ tính người thật đã ghi, bỏ người được đánh dấu là nhân viên. Mỗi "người" là một mã do hệ thống theo dõi gán: một người thật đôi khi bị tách thành hai mã.')); host.scrollTop = y;
+    host.replaceChildren(head, presence(), use(), ...[tables()].filter(Boolean), shelves(), ...[match()].filter(Boolean), el('p', 'note', scene.staged ? 'Mọi người ở đây là diễn theo kịch bản, số liệu chỉ để xem trước cách trình bày.' : 'Chỉ tính người thật đã ghi, bỏ người được đánh dấu là nhân viên. Mỗi "người" là một mã do hệ thống theo dõi gán: một người thật đôi khi bị tách thành hai mã.')); host.scrollTop = y;
   }
   const moveCursor = () => { if (!cursor) return; const t = Math.max(A.t0, Math.min(A.t1, getTime())), X = cursor.x(t); cursor.setAttribute('x1', X); cursor.setAttribute('x2', X); };
 

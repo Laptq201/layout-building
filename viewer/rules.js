@@ -36,3 +36,5 @@ export const DEFAULT_SCRIPTS = [
     { who: 'customer', text: 'Mình đang xem thử thôi.' },
     { who: 'staff', text: 'Dạ anh/chị cứ xem thoải mái, cần gì gọi em nhé.' } ] },
 ];
+/** Staged people are numbered NV1, K1; people a tracker numbered are just numbers. */
+export const personName = (id) => { const m = /^(NV|K)(\d+)$/.exec(id); return m ? `${m[1] === 'NV' ? 'Nhân viên' : 'Khách'} ${m[2]}` : `Người ${id}`; };

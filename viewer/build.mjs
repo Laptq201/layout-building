@@ -22,6 +22,7 @@ data.surroundings = arg('around') ? JSON.parse(readFileSync(resolve(arg('around'
 if (clip) data.clip = { src: `data:video/mp4;base64,${readFileSync(clip).toString('base64')}`, seconds: Number(arg('clip-seconds', 0)) };
 const tiles = arg('clip-cams');
 if (clip && tiles) { const C = sur.find((d) => d.schema === 'cameras/1'); if (!C) throw new Error(`no cameras for ${data.scene.scene}`); data.clip.cams = tiles.split(',').map((k) => { const c = C.cameras.find((q) => q.id === `Camera_${k.padStart(4, '0')}`); return { name: `Camera ${k}`, P: c.P, size: c.size }; }); }
+const eventFile = sceneFile.replace(/\.json$/, '_events.json'); if (existsSync(eventFile)) data.service = JSON.parse(readFileSync(eventFile, 'utf8'));   // staff and customers, from camera2d.interactions
 const motionFile = `${here}/surroundings/motion_${data.scene.scene}.json`; if (existsSync(motionFile) && !/^ground truth/.test(data.scene.track_source)) data.motion = JSON.parse(readFileSync(motionFile, 'utf8'));
 const lookFile = `${here}/surroundings/looks.json`;                             // clothes of the people the AI numbered
 if (existsSync(lookFile) && !/^ground truth/.test(data.scene.track_source)) { const L = JSON.parse(readFileSync(lookFile, 'utf8')), m = L.scenes[data.scene.scene]; if (m) data.looks = Object.fromEntries(Object.entries(m).map(([id, k]) => [id, { ...L.kinds[k], sit: !!L.seated[data.scene.scene]?.includes(id) }])); }

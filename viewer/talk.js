@@ -1,6 +1,7 @@
 // Illustrative words for what recorded people are seen doing. The videos have no sound: nobody said these lines, and the page says so
 // next to every bubble. Which lines, who speaks and when follow from the episode (social.js), so seeking always shows the same.
 import { CATS } from './plan.js';
+import { personName } from './rules.js';
 
 export const LINE_S = 3, REST_S = 7, MAX_AT_ONCE = 2;
 // a, b = the two people; {nhóm} = what the shelf in front of them sells. At the counter a = who stands nearest the cash register.
@@ -62,11 +63,11 @@ const fill = (s, cat) => s.replace('{nhóm}', cat && cat !== 'other' ? CATS[cat]
 export function doing(id, q, eps, t) {
   const mine = eps.filter((e) => e.ids.includes(id) && t >= e.a && t < e.b), pick = (k) => mine.find((e) => e.kind === k), other = (e) => e.ids.find((i) => i !== id);
   let e;
-  if ((e = pick('counter'))) return { state: 'counter', text: `Ở quầy cùng Người ${other(e)}`, short: `ở quầy với ${other(e)}`, with: other(e), since: e.a };
+  if ((e = pick('counter'))) return { state: 'counter', text: `Ở quầy cùng ${personName(other(e))}`, short: `ở quầy với ${other(e)}`, with: other(e), since: e.a };
   if ((e = pick('till'))) return { state: 'counter', text: 'Ở quầy thu ngân', short: 'ở quầy', since: e.a };
-  if ((e = pick('walk'))) return { state: 'walk', text: `Đi cùng Người ${other(e)}`, short: `đi cùng ${other(e)}`, with: other(e), since: e.a };
+  if ((e = pick('walk'))) return { state: 'walk', text: `Đi cùng ${personName(other(e))}`, short: `đi cùng ${other(e)}`, with: other(e), since: e.a };
   if ((e = pick('seat')) || (e = pick('sit'))) { const w = [...new Set(mine.filter((k) => k.kind === 'seat').map(other))].sort(); return { state: 'table', text: w.length ? `Ngồi cùng bàn với Người ${w.join(', ')}` : 'Ngồi ở bàn', short: 'ngồi ở bàn', with: w[0], since: e.a }; }
-  if ((e = pick('together'))) return { state: 'together', text: `Đứng cạnh Người ${other(e)}`, short: `cạnh ${other(e)}`, with: other(e), since: e.a };
+  if ((e = pick('together'))) return { state: 'together', text: `Đứng cạnh ${personName(other(e))}`, short: `cạnh ${other(e)}`, with: other(e), since: e.a };
   if ((e = pick('shelf'))) return { state: 'shelf', text: `Xem ${e.cat && e.cat !== 'other' ? CATS[e.cat].name.toLowerCase() : 'kệ'}`, since: e.a };
   return q && q.v >= 0.35 ? { state: 'walk', text: 'Đang đi' } : { state: 'still', text: 'Đứng yên' };
 }

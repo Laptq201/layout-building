@@ -1,0 +1,5 @@
+{ "schema": "shelf_plan/1", "scene": "store_model", "source": "mẫu, chưa phải hàng thật", "shelves": {
+ "S00": { "down": [ { "cat": "fresh", "items": ["Sữa tươi thanh trùng"] }, { "cat": "yogurt", "items": ["Sữa chua có đường", "Sữa chua ít đường"] }, { "cat": "drinkyo", "items": ["Sữa chua uống"] }, { "cat": "cheese", "items": ["Phô mai"] } ] },
+ "S01": { "up": [ { "cat": "powder", "items": ["Sữa bột người lớn"] }, { "cat": "condensed", "items": ["Sữa đặc"] }, { "cat": "juice", "items": ["Nước trái cây"] } ] },
+ "S02": { "up": [ { "cat": "nut", "items": ["Sữa hạt"] }, { "cat": "fresh", "items": ["Sữa tươi hộp 1 lít"] } ], "down": [ { "cat": "nut", "items": ["Sữa đậu nành"] }, { "cat": "powder", "items": ["Bột ăn sáng"] } ] },
+ "S03": { "up": [ { "cat": "fresh", "items": ["Sữa tươi hộp nhỏ"] }, { "cat": "drinkyo", "items": ["Sữa chua uống tiệt trùng"] } ], "down": [ { "cat": "fresh", "items": ["Lốc sữa tươi"] }, { "cat": "juice", "items": ["Nước trái cây hộp"] } ] } } }
