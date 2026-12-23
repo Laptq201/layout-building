@@ -1,0 +1,22 @@
+[project]
+name = "camera2d"
+version = "0.2.0"
+description = "Metric 2D store layout and people tracks from calibrated multi-camera video"
+requires-python = ">=3.10"
+dependencies = ["opencv-python>=4.9", "numpy>=1.26", "matplotlib>=3.8", "scipy>=1.11", "huggingface_hub>=0.30"]
+
+[project.optional-dependencies]
+# GPU steps only: SAM 3 masks, person boxes, re-identification
+gpu = ["transformers", "accelerate", "torch", "pillow"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/camera2d"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,89 @@
+{
+ "note": "Quần áo đọc bằng mắt từ ảnh cắt của video, để nhân vật trên bản đồ giống người trong video. Chỉ dùng cho mã người do AI gán. Màu đậm được làm sáng hơn thực tế để còn thấy nếp áo khi nhìn nhỏ.",
+ "kinds": {
+  "pink": {
+   "shirt": "#E6A9BC",
+   "pants": "#3A3947",
+   "style": "ponytail",
+   "hair": "#4A3128",
+   "outfit": "hoodie"
+  },
+  "grey": {
+   "shirt": "#A9ADB8",
+   "pants": "#3B4A6E",
+   "style": "bun",
+   "hair": "#33282A",
+   "outfit": "hoodie"
+  },
+  "black": {
+   "shirt": "#3A3B47",
+   "pants": "#5574AE",
+   "style": "plain",
+   "hair": "#2C2629",
+   "outfit": "shirt"
+  },
+  "cap": {
+   "shirt": "#36405C",
+   "pants": "#33343F",
+   "style": "plain",
+   "hair": "#3A2B26",
+   "outfit": "hoodie",
+   "acc": "cap"
+  },
+  "tee": {
+   "shirt": "#EDE6D6",
+   "pants": "#5B78B4",
+   "style": "bob",
+   "hair": "#553A2B",
+   "outfit": "shirt"
+  },
+  "dark": {
+   "shirt": "#6E6875",
+   "pants": "#383844",
+   "style": "plain",
+   "hair": "#38303A",
+   "outfit": "hoodie"
+  },
+  "white": {
+   "shirt": "#E9E5DC",
+   "pants": "#33333D",
+   "style": "plain",
+   "hair": "#2A2324",
+   "outfit": "shirt"
+  }
+ },
+ "scenes": {
+  "retail_0": {
+   "1": "pink",
+   "2": "grey",
+   "3": "black",
+   "4": "cap",
+   "5": "tee",
+   "6": "dark",
+   "7": "white"
+  },
+  "retail_2": {
+   "1": "tee",
+   "2": "dark",
+   "3": "white",
+   "4": "pink",
+   "5": "grey",
+   "6": "black",
+   "7": "cap"
+  },
+  "retail_4": {
+   "1": "white",
+   "2": "black",
+   "3": "grey",
+   "4": "pink",
+   "5": "tee",
+   "6": "dark",
+   "7": "cap"
+  }
+ },
+ "seated": {
+  "retail_2": [
+   "1"
+  ]
+ }
+}

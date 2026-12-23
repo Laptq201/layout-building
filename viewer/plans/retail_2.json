@@ -1,0 +1,4 @@
+{"schema":"shelf_plan/1","scene":"retail_2","source":"mẫu, chưa phải hàng thật","shelves":{
+ "S00":{"up":[{"cat":"fresh","items":["Sữa tươi không đường","Sữa tươi ít đường"]},{"cat":"fresh","items":["Sữa tươi có đường","Sữa tươi hương dâu"]},{"cat":"nut","items":["Sữa đậu nành","Sữa hạnh nhân"]}],
+        "down":[{"cat":"yogurt","items":["Sữa chua có đường","Sữa chua nha đam"]},{"cat":"drinkyo","items":["Sữa chua uống cam","Sữa chua uống dâu"]},{"cat":"cheese","items":["Phô mai miếng"]}]},
+ "S01":{"up":[{"cat":"condensed","items":["Sữa đặc có đường"]},{"cat":"powder","items":["Sữa bột người lớn"]},{"cat":"juice","items":["Nước cam","Nước táo"]}]}}}

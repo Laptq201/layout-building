@@ -1,0 +1,14 @@
+{
+ "label_positions": 10374,
+ "found": 0.987,
+ "real": 0.991,
+ "error_m_median": 0.127,
+ "error_m_p90": 0.28,
+ "walk_agree": 0.977,
+ "stand_agree": 0.939,
+ "n_walk": 1369,
+ "n_stand": 6120,
+ "speed_corr": 0.847,
+ "best_shift_s": 0.0,
+ "corr_at_best": 0.847
+}

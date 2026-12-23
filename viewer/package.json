@@ -1,0 +1,9 @@
+{
+  "name": "layout-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "sh pages.sh", "test": "node --test" },
+  "dependencies": { "three": "0.160.0" },
+  "devDependencies": { "esbuild": "0.25.10" }
+}

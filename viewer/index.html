@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cửa hàng</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app" data-split="both">
+  <header class="topbar">
+    <div class="brand"><span class="mark" data-icon="home"></span><div><b id="title">Cửa hàng</b><small id="subtitle"></small></div></div>
+    <div class="seg" id="mode" role="group" aria-label="Nguồn người"><button data-v="track"><span data-icon="video"></span>Theo video</button><button data-v="sim"><span data-icon="users"></span>Mô phỏng phục vụ</button></div>
+    <div class="top-act">
+      <button class="btn ghost" id="btn-how"><span data-icon="plug"></span><span class="lb">Cách hoạt động</span></button>
+      <button class="btn cream" id="btn-tour"><span data-icon="play"></span><span>Xem <span class="lb">giới thiệu</span></span></button>
+      <button class="btn ghost square" id="btn-panel" aria-label="Ẩn hoặc hiện bảng bên phải" aria-pressed="true"><span data-icon="panel"></span></button>
+    </div>
+  </header>
+  <section id="kpis" class="kpis" aria-label="Chỉ số chính"></section>
+  <main class="work" id="work">
+    <figure id="clip" class="screen" hidden>
+      <div class="bar"><div class="seg dark" id="cams" role="group" aria-label="Camera"></div><label class="sw" id="over-people"><input type="checkbox" checked><i></i>Đánh dấu người</label><label class="sw" id="over-shapes"><input type="checkbox"><i></i>Kệ, quầy</label></div>
+      <div class="clip-hold"><div class="clip-view"><div class="clip-in"><video muted playsinline></video><canvas id="clip-over"></canvas></div><span id="cam-name"></span></div></div>
+    </figure>
+    <div id="split" role="separator" aria-orientation="vertical" aria-label="Kéo để đổi cỡ video và bản đồ" tabindex="0"></div>
+    <section class="stage" id="stage">
+      <svg id="links" aria-hidden="true"></svg>
+      <div id="labels"></div>
+      <div class="bar map-bar"><div class="seg" id="view" role="group" aria-label="Góc nhìn"><button data-v="top">2D</button><button data-v="tilt">3D</button></div>
+        <div class="seg" id="layer" role="group" aria-label="Lớp bản đồ"><button data-v="none">Trực tiếp</button><button data-v="heat">Điểm nóng</button><button data-v="path">Đường đi</button></div>
+        <details id="more"><summary class="btn" aria-label="Tùy chọn hiển thị"><span data-icon="gear"></span><span class="lb">Hiển thị</span></summary><div class="pop">
+          <label class="sw"><input type="checkbox" id="talk" checked><i></i>Lời thoại minh họa</label>
+          <label class="sw"><input type="checkbox" id="goods-tags" checked><i></i>Tên nhóm hàng</label>
+          <label class="sw"><input type="checkbox" id="cover"><i></i>Vùng camera không thấy</label>
+          <label class="sw"><input type="checkbox" id="street"><i></i>Nhà phố xung quanh</label>
+        </div></details></div>
+      <div class="zoom"><button class="btn square" id="mood"></button><button class="btn square" id="z-in" aria-label="Phóng to"><span data-icon="plus"></span></button><button class="btn square" id="z-out" aria-label="Thu nhỏ"><span data-icon="minus"></span></button><button class="btn square" id="z-fit" aria-label="Xem toàn bộ"><span data-icon="maximize"></span></button></div>
+      <div class="notes"><span id="k-talk"><i class="k-say"></i>Lời thoại minh họa, video không có tiếng</span><span id="k-heat" hidden>ít<i class="k-ramp"></i>đứng lâu</span><span class="cov" hidden><i class="k-hid"></i>Camera không thấy</span><span class="cov" hidden><i class="k-rev"></i>Có người đã đi qua</span><span id="k-street" hidden>Nhà phố và kho là mô phỏng</span></div>
+    </section>
+  </main>
+  <section class="dock" aria-label="Dòng thời gian">
+    <div class="ctl">
+      <button class="btn square" id="prev" aria-label="Khoảnh khắc trước"><span data-icon="back"></span></button>
+      <button id="play" aria-label="Phát"></button>
+      <button class="btn square flip" id="next" aria-label="Khoảnh khắc sau"><span data-icon="back"></span></button>
+      <output id="clock"></output><span id="now"></span>
+      <div id="tl-key"></div>
+      <div class="seg" id="split-mode" role="group" aria-label="Bố cục"><button data-v="both">Song song</button><button data-v="video">Video</button><button data-v="map">Bản đồ</button></div>
+      <div class="seg" id="speed" role="group" aria-label="Tốc độ"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div>
+    </div>
+    <div id="timeline"></div>
+    <div id="simbar" hidden><div id="people"></div><button class="btn" id="add-staff"><span data-icon="plus"></span>Thêm nhân viên</button><button class="btn" id="add-customer"><span data-icon="plus"></span>Thêm khách</button></div>
+  </section>
+  <aside class="panel" id="panel">
+    <section id="who" hidden></section>
+    <div class="tabs" id="tab" role="group" aria-label="Bảng bên phải"><button data-v="insight">Phân tích</button><button data-v="log">Diễn biến</button><button data-v="goods">Kệ hàng</button><button data-v="setup">Thiết lập</button></div>
+    <div id="insight" class="pane"></div>
+    <div id="log" class="pane" hidden></div>
+    <div id="goods" class="pane" hidden></div>
+    <div id="setup" class="pane" hidden><div id="rules"></div><div id="scripts"></div></div>
+  </aside>
+</div>
+<section id="tour" role="dialog" aria-label="Giới thiệu" hidden></section>
+<dialog id="how" aria-labelledby="how-h"></dialog>
+<div id="tip" role="status" hidden></div>
+<script>window.STORE = /*__DATA__*/;</script>
+<script>/*__JS__*/</script>
+</body>
+</html>

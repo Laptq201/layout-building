@@ -1,0 +1,24 @@
+# pipeline
+
+Cameras must be calibrated. World coordinates are metres with the floor at z = 0.
+
+| Step | Command | Where |
+| --- | --- | --- |
+| 1. Clean backgrounds and calibration of one recording | `python -m camera2d.mmp_prep --zip MMPTracking_validation.zip --scene retail_0` | CPU |
+| 2. Masks of floor, walls, shelves (SAM 3) | `scripts/colab_sam3_t4.sh` | T4 |
+| 3. Correct the floor homographies between cameras (FlexGlue) | `scripts/colab_flexglue_t4.sh` | T4 |
+| 4. Shelf points, top-down raster, furniture, vector map, evaluation | `scripts/colab_scene_cpu.sh` | CPU |
+| 5. Shelf / checkout / portal / zone_x layout, as JSON, SVG and PNG | `python -m camera2d.layout_svg --map store_map.json --out out/retail_0` | CPU |
+| 6. People: boxes, appearance, tracks | `scripts/colab_people_t4.sh` | T4, tracks on CPU |
+| 7. Scene file for the viewer | `python -m camera2d.store_scene --help` | CPU |
+
+Checks: `people_track --gt` (IDF1, switches), `people_count` (right number of people), `people_motion` (moves when the person does),
+`verify_overlay` and `mmp_clip` (the map drawn back into every camera), `evaluate_map` (map against labels).
+
+Optional: `checkout` finds counters by the cash register on top; `track_refine` drops obstacles people walk through; `entrances`, `zones`,
+`heatmap` and `demo_html` add behaviour layers.
+
+The Colab scripts expect the code in `/content/src_cli.tar.gz` (`tar czf src_cli.tar.gz src`) and Google Drive mounted; the paths are at the
+top of each script. Masks and matches are read from archives in `MyDrive/c2d_results/mmp_cache`, which steps 1 to 3 fill once.
+`scripts/kaggle_job.sh <name> '<command>'` runs any CPU step in a private Kaggle notebook and never sends `data/`.
+SAM 3 is gated: keep its token in Colab Secrets, or load saved weights through `C2D_SAM3=<folder> HF_HUB_OFFLINE=1`.
