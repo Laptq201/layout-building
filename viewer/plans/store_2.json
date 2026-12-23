@@ -1,0 +1,39 @@
+{
+ "schema": "shelf_plan/1",
+ "scene": "store_2",
+ "source": "mẫu, chưa phải hàng thật",
+ "shelves": {
+  "S00": {
+   "down": [
+    {
+     "cat": "fresh",
+     "items": [
+      "Sữa tươi không đường",
+      "Sữa tươi ít đường"
+     ]
+    },
+    {
+     "cat": "yogurt",
+     "items": [
+      "Sữa chua có đường",
+      "Sữa chua nha đam"
+     ]
+    },
+    {
+     "cat": "drinkyo",
+     "items": [
+      "Sữa chua uống cam",
+      "Sữa chua uống dâu"
+     ]
+    },
+    {
+     "cat": "nut",
+     "items": [
+      "Sữa đậu nành",
+      "Sữa hạnh nhân"
+     ]
+    }
+   ]
+  }
+ }
+}

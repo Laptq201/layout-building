@@ -312,10 +312,10 @@ export function createWorld(stage, scene, looks = {}) {
     const crate = new THREE.Group(), c = box(0.36, 0.26, 0.28, carton), t = box(0.365, 0.262, 0.06, blue, 0.004); crate.add(c, t);
     crate.position.set(0, 0.16, 0.3); crate.visible = false; P.spine.add(crate);
     const milk = box(0.08, 0.15, 0.07, blue); const cap = box(0.083, 0.045, 0.073, mat('#F4F6FA')); cap.position.y = 0.02; milk.add(cap); milk.position.set(0, -0.045, 0.045); milk.visible = false; P.armR.hand.add(milk);
-    if (own?.sit) { const ch = new THREE.Group(), at = (o, y, z) => { o.position.set(0, y, z); ch.add(o); }; at(box(0.33, 0.045, 0.3, seatM), 0.19, 0.01); at(box(0.31, 0.3, 0.04, seatM, 0.04), 0.42, -0.16); at(box(0.04, 0.17, 0.04, seatM), 0.1, 0); for (const q of [0, 1]) { const f = box(0.34, 0.03, 0.05, seatM); f.rotation.y = Math.PI / 4 + (q * Math.PI) / 2; at(f, 0.03, 0); } root.add(ch); }
+    let chair = null; if (own?.sit || (a.source === 'track' && scene.fixtures?.some((f) => f.seats))) { const ch = chair = new THREE.Group(), at = (o, y, z) => { o.position.set(0, y, z); ch.add(o); }; at(box(0.33, 0.045, 0.3, seatM), 0.19, 0.01); at(box(0.31, 0.3, 0.04, seatM, 0.04), 0.42, -0.16); at(box(0.04, 0.17, 0.04, seatM), 0.1, 0); for (const q of [0, 1]) { const f = box(0.34, 0.03, 0.05, seatM); f.rotation.y = Math.PI / 4 + (q * Math.PI) / 2; at(f, 0.03, 0); } root.add(ch); }
     root.rotation.y = Math.atan2(Math.cos(a.heading), -Math.sin(a.heading));
     const stand = new THREE.Group(), lean = new THREE.Group(); lean.add(root); stand.add(lean, ring, P.shadow); root.scale.setScalar(BIG); scn.add(stand);
-    const p = { stand, lean, root, P, crate, milk, yaw: root.rotation.y, ph: i * 1.7, role: a.role, ring, sit: !!own?.sit }; people.set(a.id, p); return p;
+    const p = { stand, lean, root, P, crate, milk, yaw: root.rotation.y, ph: i * 1.7, role: a.role, ring, sit: !!own?.sit, chair }; people.set(a.id, p); return p;
   }
   function drop(id) { const p = people.get(id); if (!p) return; scn.remove(p.stand); p.P.dispose(); people.delete(id); }
   function animOf(a) {
@@ -334,7 +334,7 @@ export function createWorld(stage, scene, looks = {}) {
     for (const a of actors.values()) {
       const p = people.get(a.id) || add(a, order++);
       p.stand.visible = a.visible; if (!a.visible) continue;
-      const seated = p.sit, anim = seated && animOf(a) === 'walk' ? 'idle' : animOf(a); if (anim === 'walk') p.ph += (dt * Math.max(0.35, a.speed) * 7.6) / BIG;                 // steps as long as the ground covered: feet do not slide
+      const seated = p.sit || (a.now?.state === 'table' && a.speed < 0.35); if (p.chair) p.chair.visible = seated; const anim = seated && animOf(a) === 'walk' ? 'idle' : animOf(a); if (anim === 'walk') p.ph += (dt * Math.max(0.35, a.speed) * 7.6) / BIG;                 // steps as long as the ground covered: feet do not slide
       const to = a.faceTo ?? a.heading, yaw = Math.atan2(Math.cos(to), -Math.sin(to)), d = Math.atan2(Math.sin(yaw - p.yaw), Math.cos(yaw - p.yaw));
       p.yaw = Math.atan2(Math.sin(p.yaw + d * Math.min(1, dt * 7)), Math.cos(p.yaw + d * Math.min(1, dt * 7))); p.ring.rotation.z = p.yaw;
       const show = view === 'top' ? Math.max(-TURN, Math.min(TURN, p.yaw)) : p.yaw; p.shown = view === 'top' && p.shown !== undefined ? p.shown + (show - p.shown) * Math.min(1, dt * 9) : show; p.root.rotation.y = p.shown;

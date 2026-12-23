@@ -5,7 +5,7 @@ import { CATS, cleanPlan, MAX_SECTIONS, sectionCentre, shelfFrame, SIDES } from 
 import { DEFAULT_RULES, DEFAULT_SCRIPTS } from './rules.js';
 import { applySurroundings, inStorage, KINDS } from './surroundings.js';
 import { bestCam, drawOverlay } from './overlay.js';
-import { analyse } from './insights.js';
+import { tableAt, analyse } from './insights.js';
 import { episodes, EPISODES } from './social.js';
 import { converse, doing } from './talk.js';
 import { chip, createTimeline, legend } from './timeline.js';
@@ -16,14 +16,14 @@ import { createPanel } from './panel.js';
 import { createWorld } from './world.js';
 
 const { clip, motion, looks, plan: PLAN0 } = window.STORE, scene = applySurroundings(window.STORE.scene, window.STORE.surroundings), $ = (id) => document.getElementById(id);
-document.title = `Cửa hàng ${scene.scene}`;
+document.title = `Cửa hàng ${scene.scene.startsWith('store_') ? scene.scene.slice(6) : `mẫu, ${scene.scene.replace('retail_', 'đoạn ')}`}`;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const END = Math.max(1, ...scene.people.map((p) => p.start + (p.xy.length - 1) * scene.track_dt));
 const world = createWorld($('stage'), scene, looks);
 let store, mode = 'track', playing = true, speed = 1, rules = structuredClone(DEFAULT_RULES), scripts = loadScripts(), nextSpawn = 0;
 setupIcons(); const AI = !/^ground truth/.test(scene.track_source);
-$('title').textContent = 'Cửa hàng mẫu'; $('subtitle').textContent = `Đoạn ghi ${scene.scene.replace('retail_', '')}, ${mmss(END)}. ${AI ? 'AI nhận người từ camera' : 'Nhãn có sẵn của bộ dữ liệu'}`;
+const shop = scene.scene.startsWith('store_') ? scene.scene.slice(6) : '1'; $('title').textContent = `Cửa hàng ${shop}`; $('subtitle').textContent = `${shop === '1' ? `Đoạn ghi ${scene.scene.replace('retail_', '')}, ` : 'Bản ghi mẫu dùng tạm, '}${mmss(END)}. ${AI ? 'AI nhận người từ camera' : 'Nhãn có sẵn của bộ dữ liệu'}`;
 
 /* ---------- what the shelves sell: the file's plan, or the one typed in on this page ---------- */
 const PLAN_KEY = `store-plan-${scene.scene}`;
@@ -49,14 +49,14 @@ function loadScripts() {
 let staffIds = '';
 const skip = () => new Set([...store.actors.values()].filter((a) => a.source === 'track' && a.role === 'staff').map((a) => a.id));
 const panel = createPanel({ motion, scene, world, host: $('insight'), kpis: $('kpis'), tip: $('tip'), getPlan: () => plan, getRules: () => rules, getSkip: skip, getTime: () => store.time, seek: (t) => seek(t), openShelf: (id) => openShelf(id) });
-const timeline = createTimeline({ host: $('timeline'), end: END, looks, tip: $('tip'), seek: (t) => seek(t), select: (id) => select(id), name: (id) => `Người ${id}` }); $('tl-key').append(legend());
+const timeline = createTimeline({ host: $('timeline'), end: END, looks, tip: $('tip'), seek: (t) => seek(t), select: (id) => select(id), name: (id) => `Người ${id}` }); $('tl-key').append(legend((scene.fixtures || []).some((f) => f.seats)));
 /* ---------- what people do together, and the words that go with it ---------- */
 const till = (scene.fixtures || []).find((f) => f.kind === 'counter'), isStaff = (id) => store.actors.get(id)?.role === 'staff';
 let eps = [], lines = [], pairs = [], S = null;
 const posAt = (id, t) => { const p = scene.people.find((q) => q.id === id); return p?.xy[Math.round((t - p.start) / scene.track_dt)] || null; };
 function readScene() {                             // after anything that changes shelves or roles
   panel.refresh(true); S = panel.sample; eps = episodes(S); lines = converse(eps, { roleOf: (id) => (isStaff(id) ? 'staff' : 'customer'), reg: till && [till.x, till.y], posAt });
-  pairs = eps.filter((e) => e.ids.length > 1 && (e.kind === 'counter' || e.kind === 'walk' || e.b - e.a >= 8));
+  pairs = eps.filter((e) => e.ids.length > 1 && (e.kind === 'counter' || e.kind === 'walk' || e.b - e.a >= (e.kind === 'seat' ? 60 : 8)));
   timeline.draw(analyse(S).people, eps, isStaff); timeline.choose(sel); if (mode === 'track') drawMoments();
 }
 /** Status, pose, facing and words of the recorded people, from the episodes at this moment. Their positions are never touched. */
@@ -68,6 +68,7 @@ function animate() {
     const near = scene.shelves.map((s) => toPolygon(a.x, a.y, s.polygon)).sort((p, q) => p.d - q.d)[0];
     if (m?.visible) { look(m.x, m.y); a.pose = l ? 'globe' : 'idle'; }
     else if (d.state === 'counter' && till) { look(...toPolygon(a.x, a.y, till.polygon).at); a.pose = 'console'; }
+    else if (d.state === 'table') { const f = tableAt(scene, a.x, a.y); if (f) look(f.x, f.y); }
     else if ((d.state === 'shelf' || a.shelf) && near) { look(...near.at); a.pose = Math.floor(t / 4 + a.id.charCodeAt(0)) % 3 ? 'think' : 'board'; }
     else if (d.with) { const w = store.actors.get(d.with); if (w?.visible) look(w.x, w.y); }
   }
@@ -189,11 +190,11 @@ function drawPeople() {
 /* ---------- log ---------- */
 const HOT = new Set(['consult_start', 'missed', 'observed_contact', 'customer_in']);
 let logSeen = null, kind = 'all', cards = [];
-const ICON = { counter: 'card', together: 'chat', walk: 'walk', shelf: 'search', till: 'card' };
+const ICON = { counter: 'card', together: 'chat', walk: 'walk', shelf: 'search', till: 'card', seat: 'chat', sit: 'users' };
 /** What happened in the video, moment by moment: a press goes there and picks the first person of the pair. */
 function drawMoments() {
   const list = eps.filter((e) => (kind === 'all' ? pairs.includes(e) || (e.kind === 'shelf' && e.b - e.a >= 30) : e.kind === kind)), top = el('div', 'chips'), box = el('div', 'mos'); cards = [];
-  for (const [k, t] of [['all', 'Nổi bật'], ['counter', 'Ở quầy'], ['together', 'Đứng cạnh nhau'], ['walk', 'Đi cùng'], ['shelf', 'Xem kệ']]) { const b = el('button', '', t); b.setAttribute('aria-pressed', String(kind === k)); b.onclick = () => { kind = k; drawMoments(); }; top.append(b); }
+  for (const [k, t] of [['all', 'Nổi bật'], ['counter', 'Ở quầy'], ['together', 'Đứng cạnh nhau'], ['walk', 'Đi cùng'], ['seat', 'Ngồi cùng bàn'], ['shelf', 'Xem kệ']].filter(([k]) => k === 'all' || eps.some((e) => e.kind === k))) { const b = el('button', '', t); b.setAttribute('aria-pressed', String(kind === k)); b.onclick = () => { kind = k; drawMoments(); }; top.append(b); }
   for (const e of list) { const b = el('button', 'mo'), w = el('span', 'mo-who'), t = el('span', 'mo-t'); for (const i of e.ids) w.append(chip(i, looks?.[i], isStaff(i) ? 'staff' : '')); t.append(el('b', '', EPISODES[e.kind]), el('small', '', `${Math.round(e.b - e.a)} giây${e.cat && e.cat !== 'other' ? `, khu ${CATS[e.cat].name.toLowerCase()}` : ''}`)); const i = el('span', `mo-i k-${e.kind}`); i.append(icon(ICON[e.kind])); b.append(el('time', '', mmss(e.a)), i, t, w); b.onclick = () => { seek(e.a + 0.5); if (sel !== e.ids[0]) select(e.ids[0]); playing = true; }; box.append(b); cards.push([e, b]); }
   if (!list.length) box.append(el('p', 'note', 'Không có lần nào.')); $('log').replaceChildren(top, el('p', 'note', 'Suy ra từ vị trí người trong video. Đứng cạnh nhau chưa chắc là đang nói chuyện.'), box);
 }
@@ -287,7 +288,7 @@ function makeShelfTags() {                         // one name per section, on t
   });
 }
 const showCover = () => { const on = $('cover').checked; world.setCoverage(on); for (const n of document.querySelectorAll('.legend .cov')) n.hidden = !on; }; $('cover').onchange = showCover; showCover();
-const fixTags = (scene.fixtures || []).map((f) => { const n = el('div', `tag fix${f.kind === 'counter' ? ' main' : ''}`, KINDS[f.kind]); n.title = f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
+const fixTags = (scene.fixtures || []).map((f) => { const n = el('div', `tag fix${f.kind === 'counter' ? ' main' : ''}`, f.seats || `${KINDS[f.kind]}${f.assumed ? ', giả định' : ''}`); n.title = f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
 const place = (n, [x, y], dy) => { n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`; };
 function drawLabels() {
   host.classList.toggle('far', world.far); host.classList.toggle('close', world.zoom > 1.35); host.classList.toggle('tight', !viewTop && $('stage').clientWidth < 600);   // names would pile up: only speech stays
@@ -311,7 +312,7 @@ function drawLabels() {
 function drawLinks() {
   const g = $('links'), t = store.time, P = (x, y) => world.project(x, y, 0.03).map((v) => v.toFixed(1)).join(' '), ties = []; let h = '';
   if (mode !== 'track' || world.far) { world.setTies(ties); g.replaceChildren(); return; }
-  for (const e of eps) if (e.ids.length > 1 && t >= e.a && t < e.b) { const [a, b] = e.ids.map((i) => store.actors.get(i)); if (a.visible && b.visible) ties.push([a.x, a.y, b.x, b.y, !!sel && !e.ids.includes(sel)]); }
+  for (const e of eps) if (e.ids.length > 1 && (e.kind !== 'seat' || e.ids.includes(sel)) && t >= e.a && t < e.b) { const [a, b] = e.ids.map((i) => store.actors.get(i)); if (a.visible && b.visible) ties.push([a.x, a.y, b.x, b.y, !!sel && !e.ids.includes(sel)]); }
   world.setTies(ties);
   if (sel) { let d = ''; for (let s = Math.max(0, t - 12); s <= t; s += 0.4) { const q = posAt(sel, s); if (q) d += `${d ? 'L' : 'M'}${P(...q)}`; } if (d) h += `<path class="trail" d="${d}"/>`; }
   g.innerHTML = h;
@@ -338,14 +339,15 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 /* ---------- how it works, and the tour ---------- */
-$('how').innerHTML = howItWorks(motion); for (const n of $('how').querySelectorAll('[data-icon]')) n.append(icon(n.dataset.icon)); $('how-x').onclick = () => $('how').close(); $('btn-how').onclick = () => $('how').showModal(); $('how').onclick = (e) => { if (e.target === $('how')) $('how').close(); };
+$('how').innerHTML = howItWorks(motion, scene.scene.startsWith('store_') ? 4 : 6); for (const n of $('how').querySelectorAll('[data-icon]')) n.append(icon(n.dataset.icon)); $('how-x').onclick = () => $('how').close(); $('btn-how').onclick = () => $('how').showModal(); $('how').onclick = (e) => { if (e.target === $('how')) $('how').close(); };
 let tour = null;
 function tourSteps() {
   const D = analyse(S), long = (k) => eps.filter((e) => e.kind === k).sort((a, b) => (b.b - b.a) - (a.b - a.a))[0], c = long('counter'), g = long('together'), s = D.sections[0], out = [];
   out.push({ s: 12, h: 'Camera và bản đồ, cùng một lúc', p: `${innerWidth <= 760 ? 'Phía trên' : 'Bên trái'} là video thật của 4 camera. ${innerWidth <= 760 ? 'Phía dưới' : 'Bên phải'} là cùng những người đó trên bản đồ, đúng vị trí theo mét.`, run() { if (sel) select(null); split = 'both'; press('split-mode', split); layout(); panel.setLayer('none'); setCam('all'); seek(Math.max(0, (c?.a ?? 10) - 10)); } });
   if (c) out.push({ s: 14, h: 'Gặp nhau ở quầy', p: `Người ${c.ids.join(' và Người ')} ở quầy cùng nhau ${Math.round(c.b - c.a)} giây. Hình tự chuyển sang camera thấy rõ nhất. Lời thoại là minh họa, video không có tiếng.`, run() { seek(c.a + 1); if (sel !== c.ids[0]) select(c.ids[0]); } });
   if (g) out.push({ s: 12, h: 'Đứng cạnh nhau', p: `Người ${g.ids.join(' và Người ')} đứng cạnh nhau ${Math.round(g.b - g.a)} giây${g.cat && g.cat !== 'other' ? ` ở khu ${CATS[g.cat].name.toLowerCase()}` : ''}. Bản đồ nối hai người bằng vệt xanh lá.`, run() { seek(g.a + 1); if (sel !== g.ids[0]) select(g.ids[0]); } });
-  out.push({ s: 11, h: 'Điểm nóng', p: s ? `Càng đỏ là càng nhiều thời gian đứng ở đó. Ô được xem lâu nhất ở kệ ${s.shelf}, tổng ${mmss(s.s)} phút.` : 'Càng đỏ là càng nhiều thời gian đứng ở đó.', run() { if (sel) select(null); setCam('all'); panel.setLayer('heat'); tab('insight'); } });
+  const u = long('seat'); if (u) out.push({ s: 12, h: 'Ngồi cùng bàn', p: `Người ${u.ids.join(' và Người ')} ngồi cùng bàn ${mmss(u.b - u.a)} phút. Ghế và dáng ngồi là hình vẽ: máy chỉ biết họ đứng yên sát bàn.`, run() { seek(u.a + 5); if (sel !== u.ids[0]) select(u.ids[0]); } });
+  out.push({ s: 11, h: 'Điểm nóng', p: s && !D.seats.length ? `Càng đỏ là càng nhiều thời gian đứng ở đó. Ô được xem lâu nhất ở kệ ${s.shelf}, tổng ${mmss(s.s)} phút.` : 'Càng đỏ là càng nhiều thời gian đứng ở đó.', run() { if (sel) select(null); setCam('all'); panel.setLayer('heat'); tab('insight'); } });
   if (motion) out.push({ s: 12, h: 'Đã kiểm tra với nhãn thật', p: `Người thật có mặt thì bản đồ cũng có trong ${Math.round(motion.found * 100)}% vị trí đã so. Lệch thường gặp ${Math.round(motion.error_m_median * 100)} cm.`, run() { panel.setLayer('none'); setCam('all'); $('over-people').querySelector('input').checked = true; } });
   return out;
 }

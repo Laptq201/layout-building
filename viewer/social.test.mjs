@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { sample } from './insights.js';
+import { analyse, sample } from './insights.js';
 import { bestCam, bodyIn, eye } from './overlay.js';
 import { cleanPlan } from './plan.js';
 import { DEFAULT_RULES } from './rules.js';
@@ -40,4 +40,11 @@ test('the best camera sees the person, and a shelf in between counts against it'
   for (const c of C) { const e = eye(c.P); assert.ok(e[2] > 1.8 && e[2] < 5, `${c.id} at ${e}`); }
   for (let x = -1; x < 5; x++) for (let y = -1; y < 3; y++) { const i = bestCam(C, x, y); if (i < 0) continue; n++; assert.ok(bodyIn(C[i], x, y)); const e = eye(C[i].P), m = [x + (e[0] - x) * 0.05, y + (e[1] - y) * 0.05], wall = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [m[0] + a * 0.2, m[1] + b * 0.2]); const j = bestCam(C, x, y, -1, { shelves: [wall] }); assert.ok(j >= 0); }
   assert.ok(n > 10);
+});
+
+test('standing still by a table with seats is sitting there, together with whoever is at the same table; a guessed counter counts nobody', () => {
+  const s = { scene: 't', track_dt: 0.2, shelves: [], people: [path('1', 40, () => [1, 1]), path('2', 40, () => [3, 1]), path('3', 40, () => [6, 1]), path('4', 40, (t) => [t / 2, 0.2])], fixtures: [{ kind: 'table', seats: 'Bàn 1', x: 2, y: 1, w: 1.2, d: 1.2 }, { kind: 'counter', assumed: true, x: 6, y: 1.5, polygon: [[5, 1.2], [7, 1.2], [7, 2], [5, 2]] }] };
+  const S = sample(s, { shelves: {} }, DEFAULT_RULES), E = episodes(S), A = analyse(S); assert.equal(S.counter, false); assert.equal(S.tables, true);
+  assert.deepEqual(E.filter((e) => e.kind === 'seat').map((e) => e.ids), [['1', '2']]); assert.equal(A.use.counter, 0); assert.equal(A.use.table, 80); assert.deepEqual(A.seats, [{ name: 'Bàn 1', s: 80, who: 2 }]);
+  assert.equal(doing('1', { v: 0 }, E, 10).text, 'Ngồi cùng bàn với Người 2'); assert.notEqual(doing('3', { v: 0 }, E, 10).state, 'counter');
 });

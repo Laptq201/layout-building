@@ -19,6 +19,12 @@ export const TALK = {
     ['a: Còn thiếu gì nữa không?', 'b: Để mình xem lại danh sách.', 'a: Ừ, mình chờ.'],
     ['b: Bạn cần món này không?', 'a: Có, đưa mình một cái.'],
   ],
+  table: [
+    ['a: Bạn uống thử hộp này chưa?', 'b: Chưa, vị gì vậy?', 'a: Ít ngọt, dễ uống lắm.'],
+    ['b: Cho mình xin một ly nhé.', 'a: Có ngay đây.'],
+    ['a: Tới lượt bạn đó.', 'b: Khoan, để mình nghĩ đã.', 'a: Cứ từ từ.'],
+    ['b: Ngồi thêm chút nữa không?', 'a: Ừ, còn sớm mà.'],
+  ],
   walk: [['a: Qua kệ bên kia xem nhé.', 'b: Ừ, đi thôi.'], ['b: Ra quầy tính tiền luôn không?', 'a: Đi, đủ đồ rồi.']],
   // one of the two is marked as staff (a = staff)
   staffShelf: [
@@ -27,7 +33,7 @@ export const TALK = {
   ],
   staffCounter: [['a: Dạ em chào anh/chị, mình có thẻ thành viên chưa ạ?', 'b: Có, số điện thoại của mình đây.', 'a: Dạ em cảm ơn, mình cần túi không ạ?', 'b: Cho mình một túi.'], ['a: Dạ em gửi hóa đơn ạ. Cảm ơn anh/chị!', 'b: Cảm ơn em.']],
 };
-const RANK = { counter: 0, together: 1, walk: 2 };
+const RANK = { counter: 0, together: 1, seat: 1, walk: 2 };
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 /** All bubbles of a recording: [{ who, to, text, a, b }], at most two conversations at once and one per person.
@@ -36,7 +42,7 @@ export function converse(eps, { roleOf = () => 'customer', reg = null, posAt = (
   const busy = [], out = [], free = (ids, a, b) => { const over = busy.filter((q) => q.a < b && q.b > a); return over.length < MAX_AT_ONCE && !over.some((q) => q.ids.some((i) => ids.includes(i))); };
   for (const e of eps.filter((q) => q.kind in RANK).sort((x, y) => RANK[x.kind] - RANK[y.kind] || x.a - y.a)) {
     const staff = e.ids.filter((i) => roleOf(i) === 'staff'); let n = hash(`${e.ids}${e.a}`);
-    const set = e.kind === 'counter' ? (staff.length === 1 ? 'staffCounter' : 'counter') : e.kind === 'walk' ? 'walk' : staff.length === 1 ? 'staffShelf' : e.cat && e.cat !== 'other' ? 'shelf' : 'aisle';
+    const set = e.kind === 'counter' ? (staff.length === 1 ? 'staffCounter' : 'counter') : e.kind === 'seat' ? 'table' : e.kind === 'walk' ? 'walk' : staff.length === 1 ? 'staffShelf' : e.cat && e.cat !== 'other' ? 'shelf' : 'aisle';
     for (let t = e.a + 0.8; ;) {
       const lines = scripts[set][n++ % scripts[set].length], fit = Math.min(lines.length, Math.floor((e.b - t) / LINE_S)); if (fit < 1 || (fit < 2 && lines.length > 1)) break;
       const end = t + fit * LINE_S; if (!free(e.ids, t, end)) { t += 1; continue; }
@@ -59,6 +65,7 @@ export function doing(id, q, eps, t) {
   if ((e = pick('counter'))) return { state: 'counter', text: `Ở quầy cùng Người ${other(e)}`, short: `ở quầy với ${other(e)}`, with: other(e), since: e.a };
   if ((e = pick('till'))) return { state: 'counter', text: 'Ở quầy thu ngân', short: 'ở quầy', since: e.a };
   if ((e = pick('walk'))) return { state: 'walk', text: `Đi cùng Người ${other(e)}`, short: `đi cùng ${other(e)}`, with: other(e), since: e.a };
+  if ((e = pick('seat')) || (e = pick('sit'))) { const w = [...new Set(mine.filter((k) => k.kind === 'seat').map(other))].sort(); return { state: 'table', text: w.length ? `Ngồi cùng bàn với Người ${w.join(', ')}` : 'Ngồi ở bàn', short: 'ngồi ở bàn', with: w[0], since: e.a }; }
   if ((e = pick('together'))) return { state: 'together', text: `Đứng cạnh Người ${other(e)}`, short: `cạnh ${other(e)}`, with: other(e), since: e.a };
   if ((e = pick('shelf'))) return { state: 'shelf', text: `Xem ${e.cat && e.cat !== 'other' ? CATS[e.cat].name.toLowerCase() : 'kệ'}`, since: e.a };
   return q && q.v >= 0.35 ? { state: 'walk', text: 'Đang đi' } : { state: 'still', text: 'Đứng yên' };

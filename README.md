@@ -2,7 +2,8 @@
 
 From several fixed, calibrated store cameras to a metric top-down map of the shop, and the people walking on it.
 
-Built for Vinamilk stores. Until store footage is available, the public MMPTrack retail recordings stand in for it.
+Built for Vinamilk stores. Until store footage is available, public MMPTrack recordings stand in for it:
+`retail_*` as store 1 and `store_2`, a room with a seating area, as store 2. Neither is a real Vinamilk store.
 
 ![The store at noon](docs/store-day.jpg)
 ![The same store at night, with a made-up neighbourhood](docs/street-night.jpg)
@@ -28,14 +29,17 @@ People tracking against the labels of MMPTrack (4 cameras, 7 people, 5 frames a 
 | Recording | Time | Right head count | IDF1 | Id switches | Independent test? |
 | --- | --- | --- | --- | --- | --- |
 | retail_4 | 7:41 | 89.7% | 0.970 | 8 | yes, same room as the tuning recordings |
+| store_2 | 8:21 | 94.2% | 0.989 | 1 | yes, another room; people mostly sit, which is easier |
 
-Code and settings were frozen before this recording was scored. It shows the same room and cameras as the recordings used for tuning, and it is
+Code and settings were frozen before these recordings were scored. Both are
 staged with a fixed group of actors: no real store with people coming and going has been tested yet.
 
 ## What is real and what is not
 
 - Measured: shelf positions, store boundary, the paths of the people.
-- Placed by hand on the camera images: tables, counter and other loose furniture.
+- Placed by hand on the camera images: tables, counter and other loose furniture. In store_2 also the shelf and the room outline: the automatic
+  layout took three pieces of furniture for shelves, and only one camera sees the foot of the real shelf (its depth is assumed).
+- Guessed from positions: "sitting" means standing still beside a table. The store_2 counter is a desk assumed to be one; no counter figures are computed there.
 - Assumed: the door, wall height, what the shelves sell.
 - Made up: speech bubbles (the video has no sound), the stock room, windows, plants, the street, and everything in "Mô phỏng phục vụ".
 

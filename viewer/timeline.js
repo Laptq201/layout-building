@@ -35,5 +35,5 @@ export function createTimeline({ host, end, looks, tip, seek, select, name }) {
   }
   return { draw, move(t) { if (head) head.style.left = pct(Math.min(end, t)); }, state(id, text) { const l = lanes.get(id); if (l && l.state.textContent !== text) l.state.textContent = text; }, choose(id) { for (const [k, l] of lanes) { l.row.classList.toggle('on', k === id); l.row.querySelector('.tl-who').setAttribute('aria-pressed', String(k === id)); } host.classList.toggle('has-on', !!id); } };
 }
-export const legend = () => { const l = el('div', 'tl-legend'); for (const [c, t] of [['p-shelf', PLACES.shelf], ['p-counter', PLACES.counter], ['tl-here', 'Đi lại, chỗ khác'], ['tl-meet', 'Có người đi hoặc đứng cùng']]) { const s = el('span'); s.append(el('i', c), t); l.append(s); } return l; };
+export const legend = (tables) => { const l = el('div', 'tl-legend'); for (const [c, t] of [['p-shelf', PLACES.shelf], ['p-counter', PLACES.counter], ...(tables ? [['p-table', PLACES.table]] : []), ['tl-here', 'Đi lại, chỗ khác'], ['tl-meet', 'Có người đi hoặc đứng cùng']]) { const s = el('span'); s.append(el('i', c), t); l.append(s); } return l; };
 export { icon };

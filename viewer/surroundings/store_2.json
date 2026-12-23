@@ -1,0 +1,92 @@
+{
+ "schema": "surroundings/1",
+ "scenes": [
+  "store_2"
+ ],
+ "source": "đo tay trên ảnh nền 4 camera nắn về mặt bàn (z = 0,74 m), 2026-12-23; bàn tròn khớp nhau giữa các camera trong khoảng 0,1 m, đồ khác sai số ước chừng 0,3 m; kệ hàng chỉ camera 3 thấy chân kệ, bề sâu giả định 0,45 m",
+ "sales_floor": [
+  [
+   -4.6,
+   5.8
+  ],
+  [
+   2.7,
+   5.8
+  ],
+  [
+   2.7,
+   -2.1
+  ],
+  [
+   -4.6,
+   -2.1
+  ]
+ ],
+ "storage": {
+  "at": 2.2,
+  "door": 3.0,
+  "w": 3.6,
+  "d": 2.8,
+  "note": "mô phỏng: kho kín, không có camera"
+ },
+ "fixtures": [
+  {
+   "kind": "table",
+   "seats": "Bàn 1",
+   "x": 0.26,
+   "y": 1.72,
+   "w": 1.2,
+   "d": 1.2,
+   "a": 0,
+   "seen": "bàn tròn, 4 camera"
+  },
+  {
+   "kind": "table",
+   "seats": "Bàn 2",
+   "x": -1.3,
+   "y": 1.57,
+   "w": 1.22,
+   "d": 1.22,
+   "a": 0,
+   "seen": "bàn tròn, 4 camera"
+  },
+  {
+   "kind": "table",
+   "seats": "Bàn 3",
+   "x": -1.22,
+   "y": -1.33,
+   "w": 1.22,
+   "d": 1.22,
+   "a": 0,
+   "seen": "bàn tròn, 3 camera"
+  },
+  {
+   "kind": "counter",
+   "assumed": true,
+   "x": -3.2,
+   "y": 1.92,
+   "w": 1.85,
+   "d": 0.75,
+   "a": 1.5708,
+   "seen": "bàn trắng có màn hình; coi là quầy thu ngân thì là giả định"
+  },
+  {
+   "kind": "desk",
+   "x": -3.8,
+   "y": -0.72,
+   "w": 1.5,
+   "d": 0.75,
+   "a": 0.33,
+   "seen": "bàn trắng có màn hình"
+  },
+  {
+   "kind": "crates",
+   "x": 1.16,
+   "y": -1.0,
+   "w": 1.3,
+   "d": 0.6,
+   "a": 1.5708,
+   "seen": "thùng các-tông"
+  }
+ ]
+}

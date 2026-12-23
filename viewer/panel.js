@@ -16,7 +16,13 @@ export function createPanel({ motion, scene, world, host, kpis, tip, getPlan, ge
   const card = (title, sub, ...kids) => { const c = el('section', 'an-card'); c.append(el('h3', '', title)); if (sub) c.append(el('p', 'an-sub', sub)); c.append(...kids); return c; };
 
   function drawKpis() {
-    const top = A.sections[0], data = [
+    const top = A.sections[0], seat = A.seats[0], data = S.tables ? [
+      ['Có mặt trung bình', `${vi(A.avgPresent)} người`, `đông nhất ${A.peak.n}, lúc ${mmss(A.peak.t)}`],
+      ['Thời gian ở bàn', A.total ? pct(A.use.table / A.total) : '0%', 'cộng của mọi người'],
+      ['Bàn dùng nhiều nhất', seat ? seat.name : 'Chưa có', seat ? `${dur(seat.s)}, ${seat.who} mã người` : ''],
+      ['Thời gian xem kệ', A.total ? pct(A.use.shelf / A.total) : '0%', `${A.stops} lượt dừng từ 3 giây`],
+      ['Quãng đường đi', `${Math.round(A.avgWalk)} m`, 'trung bình một người'],
+    ] : [
       ['Có mặt trung bình', `${vi(A.avgPresent)} người`, `đông nhất ${A.peak.n}, lúc ${mmss(A.peak.t)}`],
       ['Thời gian xem kệ', A.total ? pct(A.use.shelf / A.total) : '0%', `${A.stops} lượt dừng từ 3 giây`],
       ['Xem lâu nhất', top ? secName(top) : 'Chưa có', top ? `${dur(top.s)}, kệ ${top.shelf}` : ''],
@@ -41,8 +47,14 @@ export function createPanel({ motion, scene, world, host, kpis, tip, getPlan, ge
   }
   function use() {
     const bar = el('div', 'an-split'), key = el('ul', 'an-key');
-    for (const k of Object.keys(PLACES)) { if (k === 'counter' && !S.counter) continue; const v = A.total ? A.use[k] / A.total : 0; if (v) { const b = el('i', `p-${k}`); b.style.flexGrow = v; bar.append(hover(b, `${PLACES[k]}: ${pct(v)}, ${dur(A.use[k])}`)); } const l = el('li'); l.append(el('i', `p-${k}`), el('span', '', PLACES[k]), el('b', '', pct(v))); key.append(l); }
+    for (const k of Object.keys(PLACES)) { if ((k === 'counter' && !S.counter) || (k === 'table' && !S.tables)) continue; const v = A.total ? A.use[k] / A.total : 0; if (v) { const b = el('i', `p-${k}`); b.style.flexGrow = v; bar.append(hover(b, `${PLACES[k]}: ${pct(v)}, ${dur(A.use[k])}`)); } const l = el('li'); l.append(el('i', `p-${k}`), el('span', '', PLACES[k]), el('b', '', pct(v))); key.append(l); }
     return card('Thời gian dùng vào việc gì', 'Cộng thời gian của mọi người.', bar, key);
+  }
+  function tables() {
+    if (!S.tables) return null; const max = A.seats[0]?.s || 1, box = el('div', 'an-bars');
+    for (const s of A.seats) { const r = el('div', 'an-bar'), b = el('i', 'p-table'); b.style.width = `${(100 * s.s) / max}%`; r.append(el('span', '', s.name), el('b', '', dur(s.s)), el('small', '', `${s.who} mã người từng ngồi`), b); box.append(r); }
+    if (!A.seats.length) box.append(el('p', 'note', 'Chưa có ai ở bàn.'));
+    return card('Bàn được dùng nhiều nhất', 'Cộng thời gian của mọi người. Đứng yên sát bàn cũng tính là ngồi.', box);
   }
   function shelves() {
     const top = A.sections.slice(0, 6), max = top[0]?.s || 1, box = el('div', 'an-bars');
@@ -60,7 +72,7 @@ export function createPanel({ motion, scene, world, host, kpis, tip, getPlan, ge
     for (const [k, t] of [['all', 'Cả đoạn ghi'], ['now', 'Tới lúc này']]) { const b = el('button', '', t); b.setAttribute('aria-pressed', String(range === k)); b.onclick = () => { range = k; dirty = true; refresh(true); }; seg.append(b); }
     csv.onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([toCsv(A, (c) => CATS[c].name)], { type: 'text/csv' })); a.download = `${scene.scene}_phan_tich.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
     head.append(seg, csv); const y = host.scrollTop;
-    host.replaceChildren(head, presence(), use(), shelves(), ...[match()].filter(Boolean), el('p', 'note', 'Chỉ tính người thật đã ghi, bỏ người được đánh dấu là nhân viên. Mỗi "người" là một mã do hệ thống theo dõi gán: một người thật đôi khi bị tách thành hai mã.')); host.scrollTop = y;
+    host.replaceChildren(head, presence(), use(), ...[tables()].filter(Boolean), shelves(), ...[match()].filter(Boolean), el('p', 'note', 'Chỉ tính người thật đã ghi, bỏ người được đánh dấu là nhân viên. Mỗi "người" là một mã do hệ thống theo dõi gán: một người thật đôi khi bị tách thành hai mã.')); host.scrollTop = y;
   }
   const moveCursor = () => { if (!cursor) return; const t = Math.max(A.t0, Math.min(A.t1, getTime())), X = cursor.x(t); cursor.setAttribute('x1', X); cursor.setAttribute('x2', X); };
 

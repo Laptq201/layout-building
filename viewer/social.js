@@ -2,7 +2,7 @@
 // A position says "stood side by side for 12 s", never "talked": the wording everywhere keeps to that.
 const DT = 0.5;
 export const SOCIAL = { nearM: 1.25, nearS: 4, walkM: 1.6, walkS: 3, walkMps: 0.45, gapS: 1.5, shelfS: 5, counterS: 5, counterPairM: 2.2 };
-export const EPISODES = { together: 'Đứng cạnh nhau', counter: 'Gặp nhau ở quầy', walk: 'Đi cùng nhau', shelf: 'Dừng xem kệ', till: 'Ở quầy thu ngân' };
+export const EPISODES = { together: 'Đứng cạnh nhau', counter: 'Gặp nhau ở quầy', walk: 'Đi cùng nhau', shelf: 'Dừng xem kệ', till: 'Ở quầy thu ngân', seat: 'Ngồi cùng bàn', sit: 'Ngồi ở bàn' };
 
 /** S = insights.sample(). Returns episodes [{ kind, ids, a, b, x, y, cat, key }] sorted by start. */
 export function episodes(S, o = SOCIAL) {
@@ -15,11 +15,13 @@ export function episodes(S, o = SOCIAL) {
   S.people.forEach((p, i) => {
     collect('till', [p.id], o.counterS, (k) => { const q = at[i].get(k); return q?.place === 'counter' ? q : null; });
     collect('shelf', [p.id], o.shelfS, (k) => { const q = at[i].get(k); return q?.place === 'shelf' ? q : null; });
+    collect('sit', [p.id], o.counterS, (k) => { const q = at[i].get(k); return q?.place === 'table' ? q : null; });
     for (let j = i + 1; j < S.people.length; j++) {
       const ids = [p.id, S.people[j].id], pair = (k) => { const a = at[i].get(k), b = at[j].get(k); return a && b ? { a, b, d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : null; };
       const still = (q) => q.a.v < o.walkMps && q.b.v < o.walkMps;
       collect('counter', ids, o.nearS, (k) => { const q = pair(k); return q && q.d <= o.counterPairM && still(q) && q.a.place === 'counter' && q.b.place === 'counter' ? q : null; });
-      collect('together', ids, o.nearS, (k) => { const q = pair(k); return q && q.d <= o.nearM && still(q) && !(q.a.place === 'counter' && q.b.place === 'counter') ? { x: q.x, y: q.y, cat: q.a.cat || q.b.cat, key: q.a.key || q.b.key } : null; });
+      collect('together', ids, o.nearS, (k) => { const q = pair(k); return q && q.d <= o.nearM && still(q) && !(q.a.place === 'counter' && q.b.place === 'counter') && !(q.a.seat && q.a.seat === q.b.seat) ? { x: q.x, y: q.y, cat: q.a.cat || q.b.cat, key: q.a.key || q.b.key } : null; });
+      collect('seat', ids, o.nearS, (k) => { const q = pair(k); return q && q.a.seat && q.a.seat === q.b.seat ? q : null; });
       collect('walk', ids, o.walkS, (k) => { const q = pair(k), f = pair(k - 1), g = pair(k + 1); if (!q || !f || !g || q.d > o.walkM || q.a.v < o.walkMps || q.b.v < o.walkMps) return null; const ax = g.a.x - f.a.x, ay = g.a.y - f.a.y, bx = g.b.x - f.b.x, by = g.b.y - f.b.y; return ax * bx + ay * by > 0.6 * Math.hypot(ax, ay) * Math.hypot(bx, by) ? q : null; });
     }
   });
