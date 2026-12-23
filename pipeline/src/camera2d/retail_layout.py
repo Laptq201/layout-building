@@ -176,7 +176,7 @@ def cluster(polys: list[np.ndarray], gap_m: float) -> list[list[int]]:
 
 
 SHELF_MIN_LENGTH_M = 2.0   # shelves with 3D evidence are long: 4.2-5.3 m in retail_0..7; every other 3D-evidence object in retail
-SHELF_MIN_ASPECT = 3.0     # and cafe_shop_0..3 is at most 1.4 m long (no object between 1.4 and 4.2 m): thresholds sit in that gap
+SHELF_MIN_ASPECT = 3.0     # and a second room is at most 1.4 m long (no object between 1.4 and 4.2 m): thresholds sit in that gap
 
 
 def build_layout(store: dict, gap_m: float = 0.8, cell_m: float = 0.05, persistence: dict | None = None,

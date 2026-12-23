@@ -13,7 +13,7 @@ Step 3 (desks: GPU, counter: CPU): the footprint itself. The furniture sweep mer
 counter is fitted on its own: the desk mask under the register in every camera (pick_desks), then the rectangle and top
 height that explain those masks best (fit_counter). A bag, cart or person on the desk spoils a recording; such fits cost
 more, and room_counter takes the median of the good ones for all recordings of the room. put_counter writes it into the map.
-Thresholds are first guesses checked on retail_0..7 and cafe_shop_0..3.
+Thresholds are first guesses checked on retail_0..7 and four recordings of a second room.
 
 Usage:
     python -m camera2d.checkout segment data/raw/retail_2/Camera_*_bg.png --out data/output/reg   (GPU)

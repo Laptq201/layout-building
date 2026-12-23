@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # People (GPU) and the real-time clip (CPU) of one MMPTrack validation recording, side by side on one Colab T4 with Drive mounted.
 # Needs in /content: src_cli.tar.gz, colab_people_t4.sh, colab_clip.sh.   SCENE=retail_4 bash colab_people_clip_t4.sh
-# cafe_shop_0: SCENE=cafe_shop_0 GTCACHE=mmp_cache_cafe.tar.gz CAMS="1 2 3 4"
 set -euo pipefail
 S=${SCENE:?}; D=/content/drive/MyDrive/datasets/MMPTracking/MMPTracking_validation.zip; L=/content/local_$S.zip
 # only this recording's images, on the VM's own disk: reading them through Drive is much slower

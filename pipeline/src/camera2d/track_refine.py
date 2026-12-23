@@ -11,8 +11,8 @@ Two facts follow from where people really are:
   * floor that people walked on is certainly free: it becomes confirmed walkable.
 Shelves (3D evidence) are never dropped here; if tracks cross one, that is reported as a warning (calibration or footprint doubt).
 A crossing must reach deeper than DEPTH_M inside the footprint, so people passing along an edge do not trigger it.
-Thresholds (MIN_PERSONS, CROSS_MIN_M, CROSS_FRAC, CROSS_DEPTH_FRAC) chosen on 12 scene maps (retail_0..7, cafe_shop_0..3,
-2026-12-21): crossings of carts reach 0.65-1.0 of the inradius, corner cuts of the cafe_shop_0 table at most 0.45.
+Thresholds (MIN_PERSONS, CROSS_MIN_M, CROSS_FRAC, CROSS_DEPTH_FRAC) chosen on 12 scene maps (retail_0..7, 4 of a second room,
+2026-12-21): crossings of carts reach 0.65-1.0 of the inradius, corner cuts of a table there at most 0.45.
 
 Outputs: evidence.json ({obstacle id: {"stability", "reason", counts...}}, readable by retail_layout --persistence) and
 walked.json (polygons of walked floor, retail_layout --walked).

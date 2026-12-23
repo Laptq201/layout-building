@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Person detection + re-ID (GPU) and floor tracks (CPU) for one MMPTrack validation scene, on a Colab T4 with Drive mounted.
 # Needs /content/src_cli.tar.gz (tar czf src_cli.tar.gz src). No token: RT-DETR v2 (Apache 2.0) and OSNet-AIN (MIT) are open.
-#   cafe_shop_*: GTCACHE=mmp_cache_cafe.tar.gz (which cache holds the labels and the calibration)
+#   GTCACHE=<name>.tar.gz: another cache holding the labels and the calibration
 #   SCENE=retail_0 STRIDE=3 bash colab_people_t4.sh   -> /content/out_people/${SCENE}_{dets.npz,reid.npz,tracks.json} + a copy on Drive
 set -euo pipefail
 S=${SCENE:-retail_0}; STRIDE=${STRIDE:-3}

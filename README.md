@@ -2,6 +2,8 @@
 
 From several fixed, calibrated store cameras to a metric top-down map of the shop, and the people walking on it.
 
+Built for Vinamilk stores. Until store footage is available, the public MMPTrack retail recordings stand in for it.
+
 ![The store at noon](docs/store-day.jpg)
 ![The same store at night, with a made-up neighbourhood](docs/street-night.jpg)
 
@@ -26,11 +28,9 @@ People tracking against the labels of MMPTrack (4 cameras, 7 people, 5 frames a 
 | Recording | Time | Right head count | IDF1 | Id switches | Independent test? |
 | --- | --- | --- | --- | --- | --- |
 | retail_4 | 7:41 | 89.7% | 0.970 | 8 | yes, same room as the tuning recordings |
-| cafe_shop_0 | 8:21 | 94.2% | 0.989 | 1 | yes, another room and other cameras |
 
-Code and settings were frozen before either recording was scored. In the cafe every error is one or two people too many, mostly in the first
-21 seconds, where the labels hold 5 or 6 people and the tracks 7. Both are staged recordings with a fixed group of actors: no real shop with
-people coming and going has been tested yet.
+Code and settings were frozen before this recording was scored. It shows the same room and cameras as the recordings used for tuning, and it is
+staged with a fixed group of actors: no real store with people coming and going has been tested yet.
 
 ## What is real and what is not
 

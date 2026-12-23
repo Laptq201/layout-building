@@ -6,7 +6,7 @@ mkdir -p /content/c2d $OUT && cd /content/c2d && rm -rf src && tar xzf /content/
 export PYTHONPATH=/content/c2d/src
 tar xzf $B/mmp_cache.tar.gz
 tar xzf $B/bev_tri.tar.gz
-[ -n "$CACHE2" ] && tar xzf $B/$CACHE2     # extra cache for other environments, e.g. CACHE2=mmp_cache_cafe.tar.gz SEGD=data/output/seg_cafe RFD=data/output/refine_cafe
+[ -n "$CACHE2" ] && tar xzf $B/$CACHE2     # extra cache for another room; set SEGD and RFD to its mask and refinement folders
 S=${SCENE:-retail_0}; SEG=${SEGD:-data/output/seg_mmp2}; RF=${RFD:-data/output/refine_mmp2}; BV=data/output/bev_tri; BD=$BV/$S; C=data/hf/MMPTrack/validation/$S/calibration.json
 [ -f $BD/tri_points.npz ] || python -m camera2d.shelf_points --calib $C --refine $RF --seg $SEG --scene $S --out $BV > /content/sp_$S.log 2>&1 || echo SPFAIL
 [ -f $BD/bev.npz ] || python -m camera2d.homography --seg $SEG --scene $S --calib $RF/$S/calibration_refined.json --out $BV --max-range 12 --hull-max-free 1 --hull-min-angle 45 > /content/h_$S.log 2>&1 || echo BEVFAIL
