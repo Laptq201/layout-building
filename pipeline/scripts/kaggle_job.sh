@@ -4,7 +4,7 @@
 #   scripts/kaggle_job.sh <tên-job> --get         không gửi lại, chỉ chờ và lấy kết quả lần chạy mới nhất (vd sau khi rớt mạng)
 #   DRY=<thư mục> scripts/kaggle_job.sh ...       chỉ đóng gói vào thư mục đó, không gửi
 # Lệnh chạy ở gốc repo; file nào cần lấy về thì ghi vào $OUT. Kết quả: data/output/kaggle/<tên-job>/.
-# Notebook luôn private. Chỉ gửi src/, tests/, scripts/, pyproject.toml, README.md (không gửi data/). Đăng nhập một lần: kaggle auth login
+# Notebook luôn private. Chỉ gửi src/, tests/, scripts/, notebooks/, pyproject.toml, README.md (không gửi data/). Đăng nhập một lần: kaggle auth login
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME="${1:-}"; CMD="${2:-}"; WAIT="${KAGGLE_WAIT:-3600}"
@@ -14,7 +14,7 @@ if [ -n "${DRY:-}" ]; then WHO=dry-run; else
 SLUG="c2d-$NAME"; OUT="data/output/kaggle/$NAME"; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 REF="$WHO/$SLUG"
 if [ "$CMD" != --get ]; then
-tar czf "$T/code.tgz" --exclude=__pycache__ --exclude='*.egg-info' --exclude='.env*' src tests scripts pyproject.toml README.md
+tar czf "$T/code.tgz" --exclude=__pycache__ --exclude='*.egg-info' --exclude='.env*' src tests scripts notebooks pyproject.toml README.md
 python3 - "$T" "$WHO/$SLUG" "$SLUG" "$CMD" <<'PY'
 import base64, json, pathlib, sys
 t, ref, title, cmd = pathlib.Path(sys.argv[1]), *sys.argv[2:]

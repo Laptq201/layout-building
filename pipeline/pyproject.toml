@@ -10,6 +10,10 @@ dependencies = ["opencv-python>=4.9", "numpy>=1.26", "matplotlib>=3.8", "scipy>=
 gpu = ["transformers", "accelerate", "torch", "pillow"]
 dev = ["pytest>=8"]
 
+[project.scripts]
+camera2d-capture = "camera2d.capture:main"
+camera2d-layout = "camera2d.layout:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

@@ -13,6 +13,8 @@ Built for Vinamilk stores. Until store footage is available, public MMPTrack rec
 | [`pipeline/`](pipeline) | Python: camera images → floor map (shelves, checkout, doors, walkable floor) → people tracks in metres | Colab T4 for the three GPU steps, otherwise a CPU |
 | [`viewer/`](viewer) | three.js page: 2D plan and 3D shop, people in sync with the camera video, day / sunset / night, service simulation | Node 20+ to build; the result is one HTML file |
 
+Why things are the way they are: [decisions](docs/decision.md). What was tried and measured, day by day: [progress log](pipeline/docs/progress.md).
+
 The two parts share only one file format: `viewer/scenes/<scene>.json`, written by `camera2d.store_scene`.
 
 ## Quick start
