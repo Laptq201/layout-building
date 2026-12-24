@@ -13,7 +13,9 @@ shirt and a light apron on blue straps; a blue tiled till with two screens and a
 tables; and, mainly in larger stores, a tasting bar, tables to sit at, a children's corner and gifts.
 
 The layout follows the project owner's description of the stores, not a photo: tall units stand against the walls, and horizontal ice cream chests,
-white with blue patches, lie in the middle of the floor. In the scene file these are shelves with `kind` `wall`, `fridge` or `freezer`.
+white with blue patches, lie in the middle of the floor. The packs (fresh milk, yogurt, drinks, nut milk, condensed and powdered milk, ice cream), the display cartons, the name over the door and the cow are
+drawn in `viewer/goods.js` after looking at the product pages on vinamilk.com.vn (2026-12-24). No photo, label scan or logo file is included, and
+the name is set in the page's own font: replace them with Vinamilk's own artwork if the company provides it. In the scene file the units are shelves with `kind` `wall`, `fridge` or `freezer`.
 
     node viewer/scenario.mjs                      # viewer/scenes/store_model.json and store_model_truth.json
     cd pipeline && PYTHONPATH=src python3 -m camera2d.interactions --scene ../viewer/scenes/store_model.json \
@@ -45,15 +47,15 @@ The staged scene has the same format as a real recording, so real tracks go thro
 
 ## Measured on the staged store
 
-47 true events, 3 staff, 17 customers, 11:30 minutes. Mean of 20 noise seeds; noise = smooth position error per axis, with 3% of the time missing.
+47 true events, 3 staff, 17 customers, 11:31 minutes. Mean of 20 noise seeds; noise = smooth position error per axis, with 3% of the time missing.
 
 | Position error per axis | Precision | Recall | Precision, high confidence only | Recall, high confidence only |
 | --- | --- | --- | --- | --- |
 | none | 0.96 | 1.00 | | |
 | 0.10 m | 0.94 | 0.97 | 0.99 | 0.95 |
-| 0.15 m | 0.93 | 0.95 | 0.98 | 0.93 |
+| 0.15 m | 0.93 | 0.96 | 0.98 | 0.94 |
 | 0.20 m | 0.90 | 0.92 | 0.94 | 0.90 |
-| 0.30 m | 0.84 | 0.74 | 0.87 | 0.72 |
+| 0.30 m | 0.82 | 0.71 | 0.86 | 0.70 |
 
 This checks the rules, not real accuracy: the rules were corrected on this same script, roles were given without errors, and nobody lost their
 identity. The people tracker's median error on the sample recordings is 11 to 19 cm. The two false claims without noise (staff working beside a

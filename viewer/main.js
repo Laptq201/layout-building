@@ -292,7 +292,7 @@ function makeShelfTags() {                         // one name per section, on t
   });
 }
 const showCover = () => { const on = $('cover').checked; world.setCoverage(on); for (const n of document.querySelectorAll('.legend .cov')) n.hidden = !on; }; $('cover').onchange = showCover; showCover();
-const fixTags = (scene.fixtures || []).filter((f) => f.kind !== 'divider').map((f) => { const n = el('div', `tag fix${f.kind === 'counter' || (scene.staged && (f.seats || f.kind === 'bar' || f.kind === 'kids')) ? ' main' : ''}`, f.seats || `${KINDS[f.kind]}${f.assumed ? ', giả định' : ''}`); n.title = scene.staged ? 'Mô phỏng' : f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
+const fixTags = (scene.fixtures || []).filter((f) => !['divider', 'carton', 'cow', 'sign'].includes(f.kind)).map((f) => { const n = el('div', `tag fix${f.kind === 'counter' || (scene.staged && (f.seats || f.kind === 'bar' || f.kind === 'kids')) ? ' main' : ''}`, f.seats || `${KINDS[f.kind]}${f.assumed ? ', giả định' : ''}`); n.title = scene.staged ? 'Mô phỏng' : f.auto ? 'Hệ thống tự nhận từ camera' : `Đo tay từ ảnh camera: ${f.seen || 'xe đẩy'}`; host.prepend(n); return [f, n]; });
 const place = (n, [x, y], dy) => { n.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, ${dy})`; };
 function drawLabels() {
   host.classList.toggle('far', world.far); host.classList.toggle('close', world.zoom > 1.35); host.classList.toggle('tight', !viewTop && $('stage').clientWidth < 600);   // names would pile up: only speech stays

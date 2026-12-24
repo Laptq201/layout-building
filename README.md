@@ -47,6 +47,7 @@ Roles are given: a staff / customer classifier needs images from the store itsel
   layout took three pieces of furniture for shelves, and only one camera sees the foot of the real shelf (its depth is assumed).
 - Guessed from positions: "sitting" means standing still beside a table. The store_2 counter is a desk assumed to be one; no counter figures are computed there.
 - Assumed: the door, wall height, what the shelves sell.
+- Drawn by us: the packs on the shelves imitate Vinamilk's range (`viewer/goods.js`); they are neither its artwork nor what the cameras saw.
 - Made up: speech bubbles (the video has no sound), the stock room, windows, plants, the street, and everything in "Mô phỏng phục vụ".
 
 ## Not in this repository

@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createLight } from './light.js';
 import { applyPose, face, makePerson, outline as edgeM, poseOf } from './people.js';
+import { BRAND, createGoods } from './goods.js';
 import { CATS, shelfFrame } from './plan.js';
 import { createStreet } from './street.js';
 
@@ -192,15 +193,7 @@ export function createWorld(stage, scene, looks = {}) {
   const washM = light.glow(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, map: tex(256, 64, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const e = Math.min(1, Math.min(x, w - 1 - x) / 38), v = 1 - y / (h - 1), i = (y * w + x) * 4; im.data[i] = 255; im.data[i + 1] = 196; im.data[i + 2] = 110; im.data[i + 3] = 165 * e * e * (3 - 2 * e) * v * v; } g.putImageData(im, 0, 0); }) }), 0.8);
   const inside = (x, y) => { let on = false; for (let i = 0, j = B.length - 1; i < B.length; j = i++) if ((B[i][1] > y) !== (B[j][1] > y) && x < ((B[j][0] - B[i][0]) * (y - B[i][1])) / (B[j][1] - B[i][1]) + B[i][0]) on = !on; return on; };
   // made-up packs in Vinamilk's kind of colours: no logo, no real label
-  const art = (base, wave, dot) => tex(64, 128, (g, w, h) => {
-    g.fillStyle = base; g.fillRect(0, 0, w, h); g.fillStyle = wave; g.beginPath(); g.moveTo(0, h * 0.68); g.bezierCurveTo(w * 0.35, h * 0.54, w * 0.6, h * 0.84, w, h * 0.64); g.lineTo(w, h); g.lineTo(0, h); g.fill();
-    g.fillStyle = dot; g.beginPath(); g.arc(w / 2, h * 0.36, w * 0.24, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(w * 0.2, h * 0.88, w * 0.6, 4);
-  });
-  const bottleGeo = new THREE.LatheGeometry([[0, 0], [0.042, 0], [0.046, 0.01], [0.046, 0.12], [0.02, 0.165], [0.02, 0.18], [0.025, 0.18], [0.025, 0.205], [0, 0.205]].map(([x, y]) => new THREE.Vector2(x, y - 0.1)), 18);
   const red = mat('#B3202E', { roughness: 0.45 });                      // coolers, as in the photos
-  const cupGeo = new THREE.CylinderGeometry(0.052, 0.04, 0.1, 18).translate(0, -0.045, 0), cartonGeo = new RoundedBoxGeometry(0.094, 0.2, 0.08, 2, 0.01), smallGeo = new RoundedBoxGeometry(0.1, 0.14, 0.07, 2, 0.008).translate(0, -0.03, 0);
-  const tinGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.13, 20).translate(0, -0.035, 0), wedgeGeo = new RoundedBoxGeometry(0.1, 0.07, 0.08, 2, 0.02).translate(0, -0.065, 0);
-  const tubGeo = new THREE.CylinderGeometry(0.058, 0.048, 0.085, 20);
   // ice cream chests: white with blue patches like a cow's coat (described by the user, no photo at hand; our own drawing)
   const patches = mat('#FFFFFF', { roughness: 0.35, map: tex(1024, 512, (g) => {
     g.fillStyle = '#F7FAFF'; g.fillRect(0, 0, 1024, 512); g.fillStyle = '#1F5BDB';
@@ -209,16 +202,7 @@ export function createWorld(stage, scene, looks = {}) {
       g.beginPath(); g.moveTo(...mid(0)); for (let i = 1; i <= 9; i++) g.quadraticCurveTo(...P[i % 9], ...mid(i)); g.fill();
     }
   }) });
-  // two made-up packs per kind of goods (plan.js)
-  const GOODS = Object.fromEntries(Object.entries({
-    fresh: [[cartonGeo, '#1238C8', '#FFFFFF', '#FFFFFF'], [cartonGeo, '#FFFFFF', '#2F6BEB', '#BFD6FF']], yogurt: [[cupGeo, '#FFFFFF', '#EF7E9C', '#FFD3DE'], [cupGeo, '#FFFFFF', '#7CC46A', '#DDF2D6']],
-    drinkyo: [[bottleGeo, '#FFF3C9', '#EDA22E', '#FFFFFF'], [bottleGeo, '#FFE1E8', '#E8627F', '#FFFFFF']], nut: [[cartonGeo, '#E9DCC0', '#2E9B57', '#FFFFFF'], [cartonGeo, '#2E9B57', '#F3EAD2', '#F3EAD2']],
-    condensed: [[tinGeo, '#FFFFFF', '#5A4FB0', '#D6D1F5'], [tinGeo, '#5A4FB0', '#FFFFFF', '#FFFFFF']], powder: [[tinGeo, '#F2C230', '#FFFFFF', '#FFFFFF'], [tinGeo, '#FFFFFF', '#D9A514', '#F7E6B0']],
-    cheese: [[wedgeGeo, '#F6C64A', '#FFFFFF', '#E0902A'], [smallGeo, '#FFE08A', '#D97B1E', '#FFFFFF']], juice: [[bottleGeo, '#FF9A3D', '#FFFFFF', '#FFE2C2'], [cartonGeo, '#F2682E', '#FFFFFF', '#8CC63F']],
-    icecream: [[tubGeo, '#FFFFFF', '#E8829B', '#FFE1E8'], [tubGeo, '#FFF3C9', '#7A4A2E', '#F2C230']],
-    other: [[smallGeo, '#C9D1E3', '#FFFFFF', '#E6EAF4'], [smallGeo, '#DCE2EF', '#B9C3DA', '#FFFFFF']],
-  }).map(([k, v]) => [k, v.map(([geo, ...c]) => ({ geo, m: new THREE.MeshStandardMaterial({ map: art(...c), roughness: 0.42, envMapIntensity: ENV }) }))]));
-  for (const l of Object.values(GOODS)) for (const { m } of l) { m.emissive.set('#FFFFFF'); m.emissiveMap = m.map; } light.on((n) => { for (const l of Object.values(GOODS)) for (const { m } of l) m.emissiveIntensity = 0.05 + n.win * 0.3; });
+  const { GOODS, BIG: DISPLAY, bigCarton, board, cow3d } = createGoods({ env: ENV, light, canvas }), good = (cat, k) => GOODS[cat][k % GOODS[cat].length];
   let shelfGroups = [];
   function setPlan(plan) {                         // (re)builds the shelves with the goods the plan gives them
     for (const g of shelfGroups) { scn.remove(g); g.traverse((o) => { if (o.isInstancedMesh) o.dispose(); else o.geometry?.dispose(); }); }
@@ -236,9 +220,13 @@ export function createWorld(stage, scene, looks = {}) {
     const bays = Math.max(1, Math.round(o.w / 1.4)); for (let i = 0; i <= bays; i++) put(box(0.05, H, o.d * (i % bays ? 0.5 : 0.9), body), (i / bays - 0.5) * (o.w - 0.05), H / 2, i % bays ? -o.d * 0.25 : -o.d * 0.05);
     [[0.3, 0.9], [0.62, 0.72], [0.92, 0.6], [1.2, 0.5]].slice(0, away ? 3 : 4).forEach(([y, k], j) => {
       const D = o.d * k, z0 = -o.d / 2 + D, rows = D > 0.3 ? 2 : 1; put(box(o.w - 0.1, 0.025, D, inner), 0, y, -o.d / 2 + D / 2); const l = new THREE.Mesh(new THREE.BoxGeometry(o.w - 0.12, 0.014, 0.014), led); put(l, 0, y + (away && j === 2 ? 0.16 : 0.23), z0 - 0.02);
-      for (let i = 0; i < n; i++) for (let q = 0; q < rows; q++) { const x = -o.w / 2 + 0.14 + i * 0.125, good = GOODS[catAt(list, x, o.w)][(j + (i >> 2)) % 2]; if ((i * 5 + j * 3 + si + q) % 19) keep(spots, good, [x, y + 0.1, (z0 - 0.07 - q * 0.13) * front, front > 0 ? 0 : Math.PI]); }
+      for (let i = 0; i < n; i++) for (let q = 0; q < rows; q++) { const x = -o.w / 2 + 0.14 + i * 0.125, g1 = good(catAt(list, x, o.w), j + (i >> 2)); if ((i * 5 + j * 3 + si + q) % 19) keep(spots, g1, [x, y + 0.1, (z0 - 0.07 - q * 0.13) * front, front > 0 ? 0 : Math.PI]); }
     });
     list.forEach((c, i) => { const l = o.w / list.length; put(box(l - 0.05, 0.05, 0.02, mat(CATS[c.cat].color)), -o.w / 2 + (i + 0.5) * l, 0.27, o.d / 2 + 0.005); });
+    if (!away) {                                   // the brand on the head board, big cartons of what the unit sells on top
+      const sign = board(BRAND, Math.min(1.5, o.w * 0.5), 0.15, cool ? { back: '#B3202E' } : {}); put(sign, 0, H, o.d * 0.055 + 0.004); if (front < 0) sign.rotation.y = Math.PI;
+      const m = Math.max(2, Math.floor((o.w - 0.2) / 0.42)); for (let i = 0; i < m; i++) { const x = (i - (m - 1) / 2) * ((o.w - 0.3) / m), L = DISPLAY[catAt(list, x, o.w)], c = bigCarton(L[i % L.length], 0.42 + (i % 2) * 0.05, 0.22, 0.18); put(c, x, H + 0.08, -o.d * 0.22); if (front < 0) c.rotation.y = Math.PI; }
+    }
     instance(g, spots); scn.add(g); return g;
   }
   /** Ice cream chests lying in the middle of the floor, end to end: open from both sides, tubs seen through sliding glass lids. */
@@ -248,12 +236,13 @@ export function createWorld(stage, scene, looks = {}) {
     g.position.set(o.x, 0, -o.y); g.rotation.y = o.a;
     for (let k = 0; k < n; k++) {
       const X = (k - (n - 1) / 2) * W, w = W - 0.03, d = o.d; put(box(w - 0.08, 0.1, d - 0.1, dark), X, 0.05, 0); const b = put(box(w, H - 0.08, d, patches, 0.05), X, 0.08 + (H - 0.08) / 2, 0); if (k % 2) b.rotation.y = Math.PI;
+      for (const q of [-1, 1]) { const t = put(board(`Kem ${BRAND}`, w * 0.62, 0.115, { back: '#1F5BDB' }), X, H + 0.06, q * (d / 2 + 0.002)); if (q < 0) t.rotation.y = Math.PI; }
       put(box(w - 0.12, 0.012, d - 0.12, frost), X, H + 0.004, 0);                       // the frosted inside, just under the tubs
       for (const q of [-1, 1]) { put(box(w + 0.01, 0.14, 0.06, blue, 0.02), X, H + 0.06, q * (d / 2 - 0.03)); put(box(0.06, 0.14, d, blue, 0.02), X + q * (w / 2 - 0.03), H + 0.06, 0); }
       for (const q of [-1, 1]) { const x = X + q * (w / 4 - 0.02), y = H + (q > 0 ? 0.135 : 0.15), lid = put(new THREE.Mesh(new THREE.BoxGeometry(w / 2 - 0.02, 0.008, d - 0.1), pane), x, y, 0); lid.renderOrder = 2; for (const e of [-1, 1]) { put(box(0.025, 0.022, d - 0.08, white, 0.006), x + e * (w / 4 - 0.02), y, 0); put(box(w / 2 - 0.02, 0.022, 0.025, white, 0.006), x, y, e * (d / 2 - 0.06)); } put(box(0.03, 0.03, 0.2, dark, 0.008), x - q * (w / 4 - 0.08), y + 0.02, 0); }
       for (const f of [-1 / 6, 1 / 6]) put(box(0.012, 0.09, d - 0.12, white, 0.004), X + f * w, H + 0.05, 0);
       const nx = Math.floor((w - 0.16) / 0.13), nz = Math.floor((d - 0.14) / 0.13);
-      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = X + (i - (nx - 1) / 2) * 0.13, z = (j - (nz - 1) / 2) * 0.13, list = faces[z > 0 ? 'down' : 'up'] || faces[sides[0]]; if ((i * 5 + j * 3 + si + k) % 13) keep(spots, GOODS[catAt(list, x, o.w)][(Math.floor((i / nx) * 3) + k + (j * 2 >= nz ? 1 : 0)) % 2], [x, H + 0.055, z, 0]); }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = X + (i - (nx - 1) / 2) * 0.13, z = (j - (nz - 1) / 2) * 0.13, list = faces[z > 0 ? 'down' : 'up'] || faces[sides[0]]; if ((i * 5 + j * 3 + si + k) % 13) keep(spots, good(catAt(list, x, o.w), Math.floor((i / nx) * 3) + k + si + (j * 2 >= nz ? 1 : 0)), [x, H + 0.055, z, 0]); }
     }
     for (const q of [-1, 1]) { if (!inside(o.x + q * (o.d / 2 + 0.35) * Math.sin(o.a), o.y - q * (o.d / 2 + 0.35) * Math.cos(o.a))) continue; const m = put(new THREE.Mesh(new THREE.PlaneGeometry(o.w + 0.5, 0.8).rotateX(-Math.PI / 2), washM), 0, 0.016, q * (o.d / 2 + 0.38)); if (q < 0) m.rotation.y = Math.PI; m.renderOrder = 0.8; }
     instance(g, spots); scn.add(g); return g;
@@ -271,10 +260,10 @@ export function createWorld(stage, scene, looks = {}) {
       for (const side of [-1, 1]) {
         const strip = new THREE.Mesh(new THREE.BoxGeometry(o.w - 0.06, 0.016, 0.012), led); strip.position.set(0, y - 0.03, side * D / 2); g.add(strip);
         if (one && side < 0) continue;
-        const list = faces[only || (side > 0 ? 'down' : 'up')], put = (x, z, cat, v) => { const good = GOODS[cat][v]; if (!spots.has(good)) spots.set(good, []); spots.get(good).push([x, y + 0.125, z, side > 0 ? 0 : Math.PI]); };
+        const list = faces[only || (side > 0 ? 'down' : 'up')], put = (x, z, cat, v) => { keep(spots, good(cat, v), [x, y + 0.125, z, side > 0 ? 0 : Math.PI]); };
         for (let i = 0; i < n; i++) {
           const x = -o.w / 2 + 0.12 + i * 0.125, at = (l) => l[Math.min(l.length - 1, Math.floor((x / o.w + 0.5) * l.length))].cat;
-          if ((i * 5 + j * 3 + si) % 23) put(x, one ? 0 : side * (D / 2 - 0.06), at(one && !only && i % 2 ? faces.up : list), (j + (i >> 2)) % 2);
+          if ((i * 5 + j * 3 + si) % 23) put(x, one ? 0 : side * (D / 2 - 0.06), at(one && !only && i % 2 ? faces.up : list), j + (i >> 2));
         }
         list.forEach((c, i) => {                   // a rail in the section's colour along the board
           const l = o.w / list.length, rail = new THREE.Mesh(new THREE.BoxGeometry(l - 0.05, 0.035, 0.012), mat(CATS[c.cat].color)); rail.position.set(-o.w / 2 + (i + 0.5) * l, y + 0.008, side * (D / 2 + 0.004)); g.add(rail);
@@ -335,6 +324,11 @@ export function createWorld(stage, scene, looks = {}) {
         const top = put(new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, 0.05, 40), oak), 0, 0.5, 0), leg = put(new THREE.Mesh(new THREE.CylinderGeometry(w * 0.3, w * 0.36, 0.48, 32), navy), 0, 0.24, 0); top.castShadow = leg.castShadow = top.receiveShadow = true;
       } else if (f.kind === 'desk') {                // a plain table
         put(box(w, 0.05, d, oak), 0, 0.72, 0); put(box(w - 0.1, 0.04, d - 0.1, oak), 0, 0.24, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) put(box(0.05, 0.7, 0.05, navy, 0.01), x * (w / 2 - 0.05), 0.35, z * (d / 2 - 0.05));
+      } else if (f.kind === 'carton') {              // a carton as tall as a child, on a low blue plinth
+        put(box(w, 0.08, d, navy), 0, 0.04, 0); put(bigCarton(f.pack || 'milk', f.h || 1.35, w * 0.86, d * 0.84), 0, 0.08, 0);
+      } else if (f.kind === 'cow') { g.add(cow3d());
+      } else if (f.kind === 'sign') {                // the name over the door, both ways
+        const h = f.h || 0.5, y = f.y0 || 2.05; put(box(w, h, 0.08, navy), 0, y + h / 2, 0); for (const q of [-1, 1]) { const b = put(board(BRAND, w - 0.08, h - 0.08), 0, y + h / 2, q * 0.043); if (q < 0) b.rotation.y = Math.PI; }
       } else if (f.kind === 'pickup') {              // parcels waiting for the people who ordered online
         for (const y of [0.1, 0.55, 1.0]) { put(box(w, 0.04, d, oak), 0, y, 0); for (let i = 0; i < 4; i++) if ((i + y * 10) % 5 > 0.6) put(box(0.26, 0.24, 0.24, mat(i % 2 ? '#C89B66' : '#F7F1E2')), (i - 1.5) * w / 4.2, y + 0.14, 0); }
         for (const x of [-1, 1]) put(box(0.04, 1.3, d, navy, 0.01), x * w / 2, 0.65, 0);

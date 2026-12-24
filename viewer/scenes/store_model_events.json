@@ -624,7 +624,7 @@
     "K17"
    ],
    "a": 591.8,
-   "b": 685.2,
+   "b": 686.4,
    "confidence": "high",
    "where": null,
    "info": {}
@@ -636,7 +636,7 @@
     "K17"
    ],
    "a": 592.8,
-   "b": 599.8,
+   "b": 599.6,
    "confidence": "high",
    "where": "door",
    "info": {
@@ -649,8 +649,8 @@
    "customers": [
     "K17"
    ],
-   "a": 607.8,
-   "b": 674.0,
+   "a": 608.0,
+   "b": 674.6,
    "confidence": "high",
    "where": "kids",
    "info": {}
@@ -661,8 +661,8 @@
    "customers": [
     "K16"
    ],
-   "a": 631.8,
-   "b": 638.6,
+   "a": 632.4,
+   "b": 639.2,
    "confidence": "high",
    "where": "S03",
    "info": {
@@ -675,8 +675,8 @@
    "customers": [
     "K16"
    ],
-   "a": 650.6,
-   "b": 659.0,
+   "a": 651.2,
+   "b": 659.6,
    "confidence": "high",
    "where": "till_customer",
    "info": {}
