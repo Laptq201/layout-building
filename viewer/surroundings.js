@@ -2,7 +2,7 @@
 // them. Pure functions: scene in, scene out.
 import { toPolygon } from './engine.js';
 
-export const KINDS = { counter: 'Quầy thu ngân', table: 'Bàn', desk: 'Bàn', crates: 'Thùng hàng', rail: 'Giá treo', cart: 'Xe đẩy', freezer: 'Tủ kem', pickup: 'Kệ đơn đặt trước', gifts: 'Bàn quà tặng', baskets: 'Giỏ xách', trolley: 'Xe đẩy hàng', bar: 'Quầy nếm thử', kids: 'Góc trẻ em', books: 'Kệ sách', divider: 'Vách ngăn', barrier: 'Dây chắn xếp hàng' };
+export const KINDS = { counter: 'Quầy thu ngân', table: 'Bàn', desk: 'Bàn', crates: 'Thùng hàng', rail: 'Giá treo', cart: 'Xe đẩy', pickup: 'Kệ đơn đặt trước', gifts: 'Bàn quà tặng', baskets: 'Giỏ xách', trolley: 'Xe đẩy hàng', bar: 'Quầy nếm thử', kids: 'Góc trẻ em', books: 'Kệ sách', divider: 'Vách ngăn', barrier: 'Dây chắn xếp hàng' };
 export const rectOf = (f, m = 0) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = i * (f.w / 2 + m), v = j * (f.d / 2 + m), c = Math.cos(f.a), s = Math.sin(f.a); return [f.x + u * c - v * s, f.y + u * s + v * c]; });
 const inside = (x, y, poly) => { let r = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [c, d] = poly[j]; if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) r = !r; } return r; };
 

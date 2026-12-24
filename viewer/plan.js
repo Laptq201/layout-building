@@ -3,8 +3,9 @@
 export const CATS = {
   fresh: { name: 'Sữa tươi', color: '#1D4FD7' }, yogurt: { name: 'Sữa chua', color: '#C93F6E' }, drinkyo: { name: 'Sữa chua uống', color: '#A85A00' },
   nut: { name: 'Sữa hạt', color: '#2B7D45' }, condensed: { name: 'Sữa đặc', color: '#5A4FB0' }, powder: { name: 'Sữa bột', color: '#7A6200' },
-  cheese: { name: 'Phô mai', color: '#9A5B1E' }, juice: { name: 'Nước trái cây', color: '#B8481A' }, other: { name: 'Chưa rõ', color: '#59638A' },
+  icecream: { name: 'Kem', color: '#0B7285' }, cheese: { name: 'Phô mai', color: '#9A5B1E' }, juice: { name: 'Nước trái cây', color: '#B8481A' }, other: { name: 'Chưa rõ', color: '#59638A' },
 };
+export const UNITS = { fridge: 'Tủ mát', freezer: 'Tủ kem', wall: 'Tủ sát tường' };   // shelves of a known kind; anything else is a 'Kệ'
 export const SIDES = { up: 'Mặt trên', down: 'Mặt dưới' };
 export const MAX_SECTIONS = 6;
 

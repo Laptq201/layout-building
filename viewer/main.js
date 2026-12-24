@@ -1,7 +1,7 @@
 // Store view: the engine (rules, tracks) drives the world (three.js) and the panels.
 import './style.css';
 import { createStore, toPolygon } from './engine.js';
-import { CATS, cleanPlan, MAX_SECTIONS, sectionCentre, shelfFrame, SIDES } from './plan.js';
+import { CATS, cleanPlan, MAX_SECTIONS, sectionCentre, shelfFrame, SIDES, UNITS } from './plan.js';
 import { DEFAULT_RULES, DEFAULT_SCRIPTS, personName } from './rules.js';
 import { drawCases, serviceEpisodes, serviceFigures, serving } from './service.js';
 import { applySurroundings, inStorage, KINDS } from './surroundings.js';
@@ -219,7 +219,7 @@ function drawGoods() {
   host.replaceChildren(el('p', 'note', `Nguồn: ${src}. Camera chỉ đo vị trí kệ, chưa đọc được hàng trên kệ. Bấm vào kệ trên bản đồ để tới đúng kệ. Sửa xong được lưu trong trình duyệt này.`));
   for (const s of scene.shelves) {                 // plan is replaced on every change: handlers ask for the live one
     const f = shelfFrame(s.polygon), card = el('section', `shelf${picked === s.id ? ' on' : ''}`), live = () => plan.shelves[s.id], faces = live(); card.id = `shelf-${s.id}`;
-    const head = el('div', 'side-head'); head.append(el('h2', '', `Kệ ${s.id}`), el('span', 'muted', `${num(f.w)} × ${num(f.d)} m`)); card.append(head);
+    const head = el('div', 'side-head'); head.append(el('h2', '', `${UNITS[s.kind] || 'Kệ'} ${s.id}`), el('span', 'muted', `${num(f.w)} × ${num(f.d)} m`)); card.append(head);
     for (const side of Object.keys(SIDES)) {
       const row = el('div', 'face'); row.append(el('b', '', SIDES[side]));
       const btn = (text, label, off, fn) => { const b = el('button', '', text); b.disabled = off; b.setAttribute('aria-label', `${label}, kệ ${s.id}, ${SIDES[side].toLowerCase()}`); b.onclick = () => { fn(live()); plan.source = 'nhập tay trên trang'; planChanged(true); }; row.append(b); };

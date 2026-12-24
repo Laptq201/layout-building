@@ -30,8 +30,8 @@ export const CASES = {
 };
 /** The equipment of the model store: why it matters and the words to look for it with (SAM 3 prompts). */
 export const EQUIPMENT = [
-  ['Quầy thu ngân và máy tính tiền', 'Thanh toán, hàng chờ, quầy trống', 'cash register, checkout counter'], ['Dây chắn xếp hàng', 'Đếm người chờ', 'queue barrier post'], ['Tủ mát', 'Khách xem sữa chua, sữa tươi', 'open refrigerated display case'], ['Kệ hàng', 'Đứng lâu, tư vấn, xếp hàng', 'store shelf'],
-  ['Tủ kem', 'Khách xem kem', 'chest freezer'], ['Kệ đơn đặt trước', 'Tách nhận đơn với thanh toán', 'parcel shelf behind counter'], ['Quầy nếm thử', 'Mời khách nếm thử', 'tasting counter, bar counter'], ['Bàn ngồi, góc trẻ em', 'Ở lâu nhưng không phải chờ', 'table with chairs, kids table'], ['Bàn quà tặng', 'Khách xem quà', 'round display table'],
+  ['Quầy thu ngân và máy tính tiền', 'Thanh toán, hàng chờ, quầy trống', 'cash register, checkout counter'], ['Dây chắn xếp hàng', 'Đếm người chờ', 'queue barrier post'], ['Tủ mát', 'Khách xem sữa chua, sữa tươi', 'open refrigerated display case'], ['Tủ hàng sát tường', 'Đứng lâu, tư vấn, xếp hàng', 'store shelf against wall'],
+  ['Tủ kem nằm ngang giữa sàn', 'Khách xem kem', 'chest freezer, ice cream freezer'], ['Kệ đơn đặt trước', 'Tách nhận đơn với thanh toán', 'parcel shelf behind counter'], ['Quầy nếm thử', 'Mời khách nếm thử', 'tasting counter, bar counter'], ['Bàn ngồi, góc trẻ em', 'Ở lâu nhưng không phải chờ', 'table with chairs, kids table'], ['Bàn quà tặng', 'Khách xem quà', 'round display table'],
   ['Cửa ra vào', 'Đếm lượt khách, chào khách', 'store entrance door'], ['Cửa kho', 'Lấy hàng cho khách', 'stock room door'], ['Giỏ xách, xe đẩy hàng', 'Đồ di động, không tính là kệ', 'shopping basket, hand trolley'],
 ];
 

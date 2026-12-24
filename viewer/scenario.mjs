@@ -9,9 +9,11 @@ import { applySurroundings } from './surroundings.js';
 
 const X0 = -3.6, DT = 0.2, V = { staff: 1.15, customer: 0.85 }, r2 = (v) => Math.round(v * 100) / 100;
 const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+// goods stand along the walls, ice cream chests lie in the middle of the floor
 const SHELVES = [
-  { id: 'S00', kind: 'fridge', polygon: rect(0.06, 1.2, 0.78, 5.2) }, { id: 'S01', polygon: rect(1.4, 0.06, 5.4, 0.5) },
-  { id: 'S02', polygon: rect(2.1, 2.0, 4.9, 2.9) }, { id: 'S03', kind: 'island', polygon: rect(2.1, 4.0, 4.9, 4.9) }];
+  { id: 'S00', kind: 'fridge', polygon: rect(0.06, 1.2, 0.78, 5.2) }, { id: 'S01', kind: 'wall', polygon: rect(1.4, 0.06, 5.4, 0.5) },
+  { id: 'S02', kind: 'freezer', polygon: rect(2.1, 2.0, 4.9, 2.9) }, { id: 'S03', kind: 'freezer', polygon: rect(2.1, 4.0, 4.9, 4.9) },
+  { id: 'S04', kind: 'wall', polygon: rect(5.6, 0.06, 7.9, 0.5) }, { id: 'S05', kind: 'wall', polygon: rect(0.3, 6.5, 3.1, 6.94) }];
 const ZONES = [
   { id: 'door', kind: 'door', polygon: rect(3.8, 5.9, 5.4, 7) }, { id: 'till_staff', kind: 'till_staff', polygon: rect(7.3, 3.9, 8.45, 5.9) },
   { id: 'till_customer', kind: 'till_customer', polygon: rect(5.5, 4.3, 6.5, 5.8) }, { id: 'queue', kind: 'queue', polygon: rect(5.5, 1.5, 6.5, 4.3) },
@@ -78,7 +80,7 @@ export function stage(sur) {
     yield* go(N2, 3.0, 1.45); const busy = t;         // one stretch of restocking through the next two cases
     yield* scene_('ask_busy', function* () {
       const c = enter('K4'), e = t; yield* go(c, 4.6, 5.45); yield* wait(4); yield* go(c, 3.9, 1.4); ev('not_greeted', null, [c], e, e + 15); const a = t;
-      yield* talk([c, N2, 'Em ơi, sữa hạt để ở đâu?'], [N2, c, 'Dạ ngay kệ này, phía bên kia ạ.'], [c, N2, 'Cảm ơn em.']); ev('consult', N2, [c], a); yield* both(pay(c, N1), wait(9)); yield* leave(c);
+      yield* talk([c, N2, 'Em ơi, sữa hạt để ở đâu?'], [N2, c, 'Dạ cũng dãy sát tường này, phía gần quầy ạ.'], [c, N2, 'Cảm ơn em.']); ev('consult', N2, [c], a); yield* both(pay(c, N1), wait(9)); yield* leave(c);
     });
     yield* scene_('beside', function* () {          // the trap: near each other, nothing to do with each other
       const c = enter('K5'), e = t; yield* go(c, 4.6, 5.45); yield* wait(4); yield* go(c, 4.1, 1.4); ev('not_greeted', null, [c], e, e + 15); yield* wait(12); ev('restock', N2, [], busy); yield* leave(c);

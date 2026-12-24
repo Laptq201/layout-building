@@ -12,6 +12,9 @@ Seen in the photos: sales and till staff in a blue polo with white trim and usua
 shirt and a light apron on blue straps; a blue tiled till with two screens and a queue belt; red coolers and freezers in one store; low display
 tables; and, mainly in larger stores, a tasting bar, tables to sit at, a children's corner and gifts.
 
+The layout follows the project owner's description of the stores, not a photo: tall units stand against the walls, and horizontal ice cream chests,
+white with blue patches, lie in the middle of the floor. In the scene file these are shelves with `kind` `wall`, `fridge` or `freezer`.
+
     node viewer/scenario.mjs                      # viewer/scenes/store_model.json and store_model_truth.json
     cd pipeline && PYTHONPATH=src python3 -m camera2d.interactions --scene ../viewer/scenes/store_model.json \
         --truth ../viewer/scenes/store_model_truth.json --out ../viewer/scenes/store_model_events.json
@@ -49,8 +52,8 @@ The staged scene has the same format as a real recording, so real tracks go thro
 | none | 0.96 | 1.00 | | |
 | 0.10 m | 0.94 | 0.97 | 0.99 | 0.95 |
 | 0.15 m | 0.93 | 0.95 | 0.98 | 0.93 |
-| 0.20 m | 0.91 | 0.94 | 0.95 | 0.92 |
-| 0.30 m | 0.84 | 0.72 | 0.86 | 0.71 |
+| 0.20 m | 0.90 | 0.92 | 0.94 | 0.90 |
+| 0.30 m | 0.84 | 0.74 | 0.87 | 0.72 |
 
 This checks the rules, not real accuracy: the rules were corrected on this same script, roles were given without errors, and nobody lost their
 identity. The people tracker's median error on the sample recordings is 11 to 19 cm. The two false claims without noise (staff working beside a

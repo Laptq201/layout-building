@@ -608,8 +608,8 @@
    "customers": [
     "K16"
    ],
-   "a": 592.0,
-   "b": 599.6,
+   "a": 591.8,
+   "b": 599.4,
    "confidence": "high",
    "where": "door",
    "info": {
@@ -623,8 +623,8 @@
     "K16",
     "K17"
    ],
-   "a": 592.0,
-   "b": 685.4,
+   "a": 591.8,
+   "b": 685.2,
    "confidence": "high",
    "where": null,
    "info": {}
@@ -635,8 +635,8 @@
    "customers": [
     "K17"
    ],
-   "a": 593.0,
-   "b": 600.0,
+   "a": 592.8,
+   "b": 599.8,
    "confidence": "high",
    "where": "door",
    "info": {
@@ -649,8 +649,8 @@
    "customers": [
     "K17"
    ],
-   "a": 608.0,
-   "b": 674.2,
+   "a": 607.8,
+   "b": 674.0,
    "confidence": "high",
    "where": "kids",
    "info": {}
@@ -661,8 +661,8 @@
    "customers": [
     "K16"
    ],
-   "a": 632.0,
-   "b": 638.8,
+   "a": 631.8,
+   "b": 638.6,
    "confidence": "high",
    "where": "S03",
    "info": {
@@ -675,8 +675,8 @@
    "customers": [
     "K16"
    ],
-   "a": 650.8,
-   "b": 659.2,
+   "a": 650.6,
+   "b": 659.0,
    "confidence": "high",
    "where": "till_customer",
    "info": {}
