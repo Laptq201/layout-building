@@ -15,6 +15,9 @@ Built for Vinamilk stores. Until store footage is available, public MMPTrack rec
 
 Why things are the way they are: [decisions](docs/decision.md). What was tried and measured, day by day: [progress log](pipeline/docs/progress.md).
 
+`AGENTS.md`, `CLAUDE.md`, `.claude/`, `.mcp.json`, `scripts/` and `tests/` at the top are for the coding agents that work on this project; nothing in
+`pipeline/` or `viewer/` needs them.
+
 The two parts share only one file format: `viewer/scenes/<scene>.json`, written by `camera2d.store_scene`.
 
 ## Quick start

@@ -2,7 +2,7 @@
 
 > Brought over from the earlier repository `camera-2d-layout` on 2026-12-24. `second_room_N` are the sample recordings now shown as store 2.
 > Older entries name files where they stood then: `src/`, `tests/`, `scripts/` are now under `pipeline/`, `my-office/store` is now `viewer/`,
-> and commit ids belong to the earlier repository. AGENTS.md, CLAUDE.md and the agent scripts stayed there.
+> and commit ids belong to the earlier repository. The old history and `data/` stayed there.
 
 Newest first. Numbers are measured, not estimated. Large outputs live on Drive
 (`MyDrive/c2d_results/...`), never in the repo.
