@@ -1,0 +1,8 @@
+{
+  "format": 2,
+  "project": "layout-building",
+  "notes": "notes",
+  "tasks": ".akai/tasks.json",
+  "progress": ".akai/progress.md",
+  "created_at": "2026-12-26"
+}

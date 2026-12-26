@@ -21,6 +21,25 @@ Repo gốc từ 2026-12-24; `camera-2d-layout` là bản cũ, chỉ giữ lịch
    - **opencode**: đã cài chưa, các model free hiện có.
 2. Nếu Kaggle `[FAIL]`: không làm gì, **không** tự sửa tunnel/`~/.ssh/config` và không nhắc đi nhắc lại. Kaggle do người dùng
    tự bật khi họ muốn (hướng dẫn: [pipeline/docs/kaggle-ssh-guide.md](pipeline/docs/kaggle-ssh-guide.md), `setKaggle <host>`).
+3. Đọc bộ nhớ dự án bằng AKAI (mục dưới): `python3 "${AKAI_HOME:-$HOME/code/AKAI}/tools/akai/akai.py" prime --root . --text`.
+   Máy không có AKAI thì bỏ qua, đọc thẳng `notes/*.md` và `.akai/progress.md`.
+
+## Bộ nhớ dự án (AKAI)
+
+`notes/` giữ các quyết định, sự thật và quy ước còn hiệu lực, có trích nguồn; `.akai/` giữ task và nhật ký phiên. Lý do đầy đủ vẫn nằm ở
+[docs/decision.md](docs/decision.md), số đo chi tiết ở [pipeline/docs/progress.md](pipeline/docs/progress.md). Chạy ở gốc repo,
+`akai` dưới đây là `python3 "${AKAI_HOME:-$HOME/code/AKAI}/tools/akai/akai.py"`:
+
+- **Hỏi về dự án**: `akai ask "<key>" --root .` (key có trong kết quả `prime`, ví dụ `shelf.rule`). Note viết bằng tiếng Anh và `ask` chỉ khớp từ,
+  nên câu hỏi tiếng Việt thường không ra: hãy hỏi bằng key. Khi `answer` là null thì chưa có câu trả lời, chỉ có ứng viên để hỏi lại bằng key;
+  không có note phù hợp thì nói rõ là không có, không đoán. Luôn nêu các `caveats`.
+- **Khi có quyết định mới**: vẫn ghi `docs/decision.md`, rồi `akai add` (key mới) hoặc `akai supersede <id>` (thay note cũ), kèm `--source file:<đường dẫn>`.
+  Ngưỡng nằm trong code thì trích file code. Không xoá note cũ, không ghi secret.
+- **`SOURCE-STALE`**: file nguồn đã đổi. Đọc lại note; còn đúng thì `akai refresh <id> --root .`, sai thì `supersede`. Không refresh khi chưa đọc.
+- **Cuối phiên**: `akai task set <id> --status done --root .` chỉ sau khi đã kiểm chứng; `akai progress log --done "..." --failed "..." --next "..." --root .`;
+  `akai lint --root . --strict --text` phải sạch. Người dùng duyệt `notes/` qua `git diff` trước khi commit.
+- **Đang dùng thử AKAI**: ghi vào `--failed` khi `ask` không ra note có thật, `SOURCE-STALE` báo thừa, hoặc hai agent ghi đè nhau.
+- agy và opencode chạy trong bwrap (ẩn `$HOME`) nên không gọi được AKAI: agent chính tự đưa nội dung note cần thiết vào prompt.
 
 ## Quy tắc chạy
 

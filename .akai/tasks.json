@@ -1,0 +1,23 @@
+{
+  "format": 2,
+  "tasks": [
+    {
+      "id": "t_001",
+      "title": "Add the room counter (put_counter) to the Colab scene script",
+      "status": "todo",
+      "depends_on": [],
+      "verify": "colab_scene_cpu.sh writes a store_map.json with a checkout for a retail scene",
+      "note": "",
+      "updated": "2026-12-26"
+    },
+    {
+      "id": "t_002",
+      "title": "Staff/customer role classifier (needs images from the store's own cameras)",
+      "status": "todo",
+      "depends_on": [],
+      "verify": "Scored on labelled crops from the store",
+      "note": "",
+      "updated": "2026-12-26"
+    }
+  ]
+}
